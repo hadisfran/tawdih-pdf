@@ -179,6 +179,12 @@ input[type=range]{width:64px}
 #pgm span{display:none}
 header{gap:6px;padding-bottom:6px}
 .wmt{height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:16px;background:var(--soft);width:100%}
+.wmpick .page .ann{cursor:crosshair!important}
+#wmbar{position:fixed;left:50%;transform:translateX(-50%);width:max-content;z-index:30;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;max-width:calc(100vw - 32px);background:#1f2937;color:#fff;border-radius:12px;padding:6px 8px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:13px}
+#wmbar span{padding:0 6px}
+#wmbar button{height:32px;border:0;border-radius:8px;padding:0 10px;background:rgba(255,255,255,.14);color:#fff;font:inherit;cursor:pointer}
+#wmbar button:disabled{opacity:.4;cursor:default}
+#wmbar [data-w=off]{background:#c8102e}
 .wmp{width:150px;height:212px;justify-self:center;background:#fff;box-shadow:0 0 0 1px var(--line);border-radius:2px}
 .box label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
 @media(max-width:820px){main.noside,main.noside.nothumbs{grid-template-columns:minmax(0,1fr)}main,main.nothumbs{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}#thumbs{flex-direction:row;overflow-x:auto;overflow-y:hidden;border-inline-end:0;border-bottom:1px solid var(--line);padding:10px 12px}aside{border-inline-start:0;border-top:1px solid var(--line);max-height:30svh}#thumbs{gap:10px;padding:8px 12px}.thumb canvas{height:64px!important;width:auto!important}.thumb span{display:none}.note{margin-bottom:8px}.ah{padding:10px 16px 8px}#viewer{padding:14px 8px 40px}h1{font-size:19px}.search{flex:1 1 100%;order:5}}
@@ -214,7 +220,7 @@ header{gap:6px;padding-bottom:6px}
   <div class="strip">
     <div class="grp" id="pgrp" hidden><button class="tool wide" id="penonly" title="نوع القلم ومقاومة لمس الكف"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 21 1.5-4.5L15 6l3 3L7.5 19.5z"/><path d="m13 8 3 3"/><path d="M17 3.5 20.5 7"/></svg><span id="pmode">تلقائي</span></button></div>
     <div class="grp" id="tools" role="toolbar" aria-label="الأدوات"></div>
-    <div class="grp"><button class="tool wide" id="pgm" title="إدارة الصفحات: تدوير، حذف، إدراج، ترتيب، دمج" aria-label="إدارة الصفحات"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h9l3 3v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M4 7v12a2 2 0 0 0 2 2h10"/></svg><span>الصفحات</span></button><button class="tool" id="wmb" title="العلامة المائية: إضافة، أو اكتشاف الموجودة في الملف وإزالتها" aria-label="العلامة المائية"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/><path d="M9 14.5a3 3 0 0 0 3 3"/></svg></button></div>
+    <div class="grp"><button class="tool wide" id="pgm" title="إدارة الصفحات: تدوير، حذف، إدراج، ترتيب، دمج" aria-label="إدارة الصفحات"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h9l3 3v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M4 7v12a2 2 0 0 0 2 2h10"/></svg><span>الصفحات</span></button><button class="tool" id="wmb" title="العلامة المائية: اضغط ثم انقر على العلامة المائية في الصفحة لتحديدها وإزالتها" aria-label="العلامة المائية"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/><path d="M9 14.5a3 3 0 0 0 3 3"/></svg></button></div>
     <div class="grp" id="colors" aria-label="اللون"></div>
     <div class="grp size"><label for="sz">السُّمك</label><input type="range" id="sz" min="1" max="12" value="3" title="السُّمك"><span id="szv">3</span></div>
     <div class="grp">
@@ -423,7 +429,7 @@ function normalize(a){if(a.type==='note'){a.status=a.status||'open';a.replies=Ar
 async function load(bytes,name,o={}){
  commitEditor();
  S.sample=!!o.sample;S.key=S.sample?'sample':(o.key||fp(bytes,name));
- let anns=o.seed,pm=null;S.wm=null;S.wmo=false;S.wmOrigMem=null;
+ let anns=o.seed,pm=null;S.wm=null;S.wmo=false;S.wmOrigMem=null;S.wmUndo=[];S.wmA=null;S.wmSel=null;if(S.wmPick){S.wmPick=false;document.body.classList.remove('wmpick');$('wmb').setAttribute('aria-pressed',false);wmBar()}
  if(!anns&&!S.sample){const sv=await idbGet('ann:'+S.key);if(Array.isArray(sv))anns=sv;else if(sv&&Array.isArray(sv.anns)){anns=sv.anns;pm=sv.pm;S.wm=sv.wm||null;S.wmo=!!sv.wmo}
   if(anns&&anns.length&&!o.quiet)toast(`استُعيدت ${anns.length} علامة محفوظة لهذا الملف`)}
  S.bytes=bytes;S.name=name;S.anns=(anns||[]).map(normalize);S.undo=[];S.redo=[];S.sel=null;S.multi.clear();S.text={};S.hits=[];S.hit=-1;S.tb=[];$('q').value='';updQ();
@@ -499,27 +505,29 @@ $('mfile').onchange=e=>{const f=e.target.files[0];if(f)mergeFile(f);e.target.val
 function drawWM(ctx,W,H,w=S.wm){if(!w||!w.text)return;ctx.save();ctx.globalAlpha=w.op;ctx.fillStyle=w.color;const D=Math.hypot(W,H);let fs=D*.09*w.s;
  ctx.font=`700 ${fs}px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction=AR.test(w.text)?'rtl':'ltr';ctx.translate(W/2,H/2);ctx.rotate(-Math.atan2(H,W));
  const tw=ctx.measureText(w.text).width;if(tw>D*.85){fs*=D*.85/tw;ctx.font=`700 ${fs}px ${FONT}`}ctx.fillText(w.text,0,0);ctx.restore()}
-function wmMenu(btn){pop(btn,[{label:'العلامة المائية'},
- {html:S.wm?'✎ تعديل العلامة المائية المضافة':'＋ إضافة علامة مائية',fn:wmModal},
- {html:'✕ حذف العلامة المائية المضافة',fn:()=>{snap();S.wm=null;redrawAll();toast('حُذفت العلامة المائية المضافة')},off:!S.wm},
- '-',
- {html:'⌕ اكتشاف العلامة المائية في الملف وإزالتها',fn:findWM},
- {html:'↺ استعادة العلامة المائية الأصلية',fn:restoreWM,off:!S.wmo}])}
-$('wmb').onclick=e=>{if(S.pdf)wmMenu(e.currentTarget)};
+function wmToggle(on=!S.wmPick){S.wmPick=on;S.wmSel=null;closePop();document.body.classList.toggle('wmpick',on);$('wmb').setAttribute('aria-pressed',on);wmBar();redrawAll()}
+$('wmb').onclick=()=>{if(S.pdf)wmToggle()};
+function wmBar(){let b=$('wmbar');if(!S.wmPick){if(b)b.remove();return}
+ if(!b){b=document.createElement('div');b.id='wmbar';b.setAttribute('role','toolbar');document.body.appendChild(b);
+  b.onclick=e=>{const x=e.target.closest('[data-w]');if(!x||x.disabled)return;({undo:wmUndoStep,auto:findWM,add:wmModal,orig:restoreWM,off:()=>wmToggle(false)})[x.dataset.w]()}}
+ b.innerHTML=`<span>💧 انقر على العلامة المائية لتحديدها</span><button data-w="undo" ${S.wmUndo&&S.wmUndo.length?'':'disabled'}>↶ تراجع</button><button data-w="auto">اكتشاف تلقائي</button><button data-w="add">${S.wm?'تعديل العلامة المضافة':'إضافة علامة مائية'}</button><button data-w="orig" ${S.wmo?'':'disabled'}>استعادة الأصل</button><button data-w="off">إنهاء ✕</button>`;
+ b.style.top=($('viewer').getBoundingClientRect().top+10)+'px'}
+addEventListener('resize',()=>{if(S.wmPick)wmBar()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&S.wmPick&&!document.querySelector('.modal')){if(S.wmSel)wmClear();else wmToggle(false)}});
 function wmModal(){const t={...(S.wm||{text:'سرّي',color:'#c8102e',op:.15,s:1})};
  const m=modal(`<h3>علامة مائية</h3><p>نص مائل شفاف في وسط كل صفحة. يُحفظ مع الملف بصفته علامة مائية، فيمكن إزالته لاحقاً.</p>
   <input class="wmt" dir="auto" maxlength="40" aria-label="نص العلامة المائية" placeholder="مثلاً: سرّي، مسودة، نسخة للمراجعة">
   <div class="row">${COLORS.map(c=>`<button class="sw" data-wc="${c}" style="background:${c}" aria-label="لون ${c}"></button>`).join('')}</div>
   <div class="row"><label>الشفافية <input type="range" class="wmo" min="5" max="50"></label><label>الحجم <input type="range" class="wms" min="40" max="160"></label></div>
   <canvas class="wmp"></canvas>
-  <div class="row"><span class="sp"></span><button class="btn" data-a="cancel">إلغاء</button><button class="btn primary" data-a="ok">تطبيق على كل الصفحات</button></div>`);
+  <div class="row">${S.wm?'<button class="btn" data-a="del">حذف العلامة</button>':''}<span class="sp"></span><button class="btn" data-a="cancel">إلغاء</button><button class="btn primary" data-a="ok">تطبيق على كل الصفحات</button></div>`);
  const q=m.querySelector.bind(m),pc=q('.wmp'),r=dpr();pc.width=150*r;pc.height=212*r;
  const show=()=>{const c=pc.getContext('2d');c.setTransform(r,0,0,r,0,0);c.fillStyle='#fff';c.fillRect(0,0,150,212);c.fillStyle='#d3d7dd';for(let y=24;y<200;y+=10)c.fillRect(16,y,y%50?118:80,3);drawWM(c,150,212,t);
   m.querySelectorAll('[data-wc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.wc===t.color))};
  q('.wmt').value=t.text;q('.wmo').value=Math.round(t.op*100);q('.wms').value=Math.round(t.s*100);show();setTimeout(()=>q('.wmt').focus(),0);
  q('.wmt').oninput=e=>{t.text=e.target.value;show()};q('.wmo').oninput=e=>{t.op=e.target.value/100;show()};q('.wms').oninput=e=>{t.s=e.target.value/100;show()};
  m.onclick=e=>{const c=e.target.dataset.wc;if(c){t.color=c;show();return}const a=e.target.dataset.a;if(!a)return;m.remove();
-  if(a==='ok'){t.text=t.text.trim();if(!t.text){toast('اكتب نص العلامة المائية');return}snap();S.wm=t;redrawAll();toast('أُضيفت العلامة المائية إلى كل الصفحات')}}}
+  if(a==='ok'){t.text=t.text.trim();if(!t.text){toast('اكتب نص العلامة المائية');return}snap();S.wm=t;redrawAll();toast('أُضيفت العلامة المائية إلى كل الصفحات')}if(a==='del'){snap();S.wm=null;redrawAll();toast('حُذفت العلامة المائية المضافة')}wmBar()}}
 const b2s=b=>{let o='';for(let i=0;i<b.length;i+=32768)o+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return o};
 const s2b=t=>{const b=new Uint8Array(t.length);for(let i=0;i<t.length;i++)b[i]=t.charCodeAt(i)&255;return b};
 /* remove marked-content blocks tagged as watermarks: /Artifact <</Subtype /Watermark>> BDC … EMC, or an optional-content layer named "Watermark" */
@@ -555,7 +563,7 @@ async function stripWM(bytes){const{PDFDocument,PDFName,PDFArray,PDFDict,PDFRawS
   if(ok){const r=cutWM(parts.join('\n'),props);if(r.n){k+=r.n;pg.node.set(PDFName.of('Contents'),doc.context.register(doc.context.flateStream(s2b(r.s))))}}
   if(k){n+=k;pages++}}
  return{n,pages,bytes:n?await doc.save():bytes}}
-async function swapBytes(list){const oldD=S.docs,oldW=S.ws;S.ws=[];const nd=[];for(const b of list)nd.push(await openDoc(b));
+async function swapBytes(list){S.wmA=null;S.wmSel=null;const oldD=S.docs,oldW=S.ws;S.ws=[];const nd=[];for(const b of list)nd.push(await openDoc(b));
  oldD.forEach(d=>{try{d.destroy()}catch(e){}});oldW.forEach(w=>{try{w.terminate()}catch(e){}});
  S.docs=nd;S.pdf=nd[0];S.srcs=S.srcs.map((x,k)=>({...x,bytes:list[k]}));S.bytes=list[0];
  if(!S.sample){idbSet('last',{key:S.key,name:S.name,bytes:S.bytes}).catch(()=>{});if(S.srcs.length>1)idbSet('docs:'+S.key,S.srcs.slice(1)).catch(()=>{})}
@@ -563,14 +571,147 @@ async function swapBytes(list){const oldD=S.docs,oldW=S.ws;S.ws=[];const nd=[];f
 async function findWM(){toast('جارٍ البحث عن العلامة المائية…');let res;
  try{res=await Promise.all(S.srcs.map(x=>stripWM(x.bytes)))}catch(e){toast('تعذّر فحص الملف');return}
  const n=res.reduce((t,r)=>t+r.n,0),pg=res.reduce((t,r)=>t+r.pages,0),ok='<div class="row"><span class="sp"></span>';
- if(!n){const m=modal(`<h3>لم أجد علامة مائية</h3><p>لا توجد في هذا الملف علامة مائية مسجّلة بصفتها علامة مائية. إن كانت الكتابة مدموجة في نص الصفحة نفسها فلا يمكن فصلها عنه تلقائياً.</p>${ok}<button class="btn primary" data-a="x">حسناً</button></div>`);m.onclick=e=>{if(e.target.dataset.a)m.remove()};return}
+ if(!n){const m=modal(`<h3>لم أجد علامة مائية</h3><p>لا توجد في هذا الملف علامة مائية مسجّلة بصفتها علامة مائية. إن كانت الكتابة مدموجة في نص الصفحة نفسها فانقر عليها في الصفحة لتحديدها وإزالتها يدوياً.</p>${ok}<button class="btn primary" data-a="x">حسناً</button></div>`);m.onclick=e=>{if(e.target.dataset.a)m.remove()};return}
  const m=modal(`<h3>وُجدت علامة مائية</h3><p>وجدتُ علامة مائية في ${pg} ${pg===1||pg>10?'صفحة':'صفحات'}. ستُزال من العرض ومن الملف عند حفظه، ويمكنك استعادتها لاحقاً من القائمة نفسها.</p>${ok}<button class="btn" data-a="x">إلغاء</button><button class="btn primary" data-a="ok">إزالتها</button></div>`);
  m.onclick=async e=>{const a=e.target.dataset.a;if(!a)return;m.remove();if(a!=='ok')return;
   if(!S.wmOrigMem){S.wmOrigMem=S.srcs.map(x=>x.bytes);if(!S.sample&&!S.wmo)idbSet('wmorig:'+S.key,S.wmOrigMem).catch(()=>{})}
-  await swapBytes(res.map(r=>r.bytes));S.wmo=true;changed();toast(`أُزيلت العلامة المائية من ${pg} ${pg===1||pg>10?'صفحة':'صفحات'}`)}}
+  (S.wmUndo=S.wmUndo||[]).push(S.srcs.map(x=>x.bytes));await swapBytes(res.map(r=>r.bytes));S.wmo=true;changed();wmBar();toast(`أُزيلت العلامة المائية من ${pg} ${pg===1||pg>10?'صفحة':'صفحات'}`)}}
 async function restoreWM(){let o=S.wmOrigMem;if(!o&&!S.sample)o=await idbGet('wmorig:'+S.key);
  if(!o||o.length!==S.srcs.length){toast('لم أجد النسخة الأصلية من الملف');return}
- await swapBytes(o);S.wmo=false;S.wmOrigMem=null;if(!S.sample)idbSet('wmorig:'+S.key,null).catch(()=>{});changed();toast('استُعيدت العلامة المائية الأصلية')}
+ await swapBytes(o);S.wmo=false;S.wmOrigMem=null;S.wmUndo=[];if(!S.sample)idbSet('wmorig:'+S.key,null).catch(()=>{});changed();wmBar();toast('استُعيدت العلامة المائية الأصلية')}
+/* ---------- watermark picker: read the page content and find what is under the finger ---------- */
+const MI=[1,0,0,1,0,0],mmul=(m,n)=>[m[0]*n[0]+m[1]*n[2],m[0]*n[1]+m[1]*n[3],m[2]*n[0]+m[3]*n[2],m[2]*n[1]+m[3]*n[3],m[4]*n[0]+m[5]*n[2]+n[4],m[4]*n[1]+m[5]*n[3]+n[5]],mapp=(m,x,y)=>[x*m[0]+y*m[2]+m[4],x*m[1]+y*m[3]+m[5]];
+const wPip=(x,y,q)=>{let c=false;for(let i=0,j=q.length-1;i<q.length;j=i++){const[xi,yi]=q[i],[xj,yj]=q[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
+const wSeg=(x,y,[ax,ay],[bx,by])=>{const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?((x-ax)*dx+(y-ay)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(x-ax-t*dx,y-ay-t*dy)};
+const wDist=(x,y,q)=>Math.min(...q.map((p,k)=>wSeg(x,y,p,q[(k+1)%q.length])));
+const wArea=q=>Math.abs(q.reduce((t,[x,y],k)=>{const[u,v]=q[(k+1)%q.length];return t+x*v-u*y},0))/2;
+const wRange=(a,b)=>Array.from({length:Math.max(0,b-a)},(_,k)=>a+k);
+function csOps(src){const L=src.length,ops=[];let i=0,args=[],a=-1;
+ const WS=c=>c===32||c===10||c===13||c===9||c===12||c===0,DL=c=>c===40||c===41||c===60||c===62||c===91||c===93||c===123||c===125||c===47||c===37;
+ const skip=()=>{for(;;){while(i<L&&WS(src.charCodeAt(i)))i++;if(i<L&&src.charCodeAt(i)===37){while(i<L&&src[i]!=='\n'&&src[i]!=='\r')i++}else return}};
+ const obj=()=>{const c=src.charCodeAt(i);
+  if(c===40){let d=1,o='';i++;while(i<L){const h=src[i++];if(h==='\\'){const n=src[i++];const E={n:'\n',r:'\r',t:'\t',b:'\b',f:'\f'};if(E[n])o+=E[n];else if(n>='0'&&n<='7'){let t=n;while(t.length<3&&src[i]>='0'&&src[i]<='7')t+=src[i++];o+=String.fromCharCode(parseInt(t,8)&255)}else if(n==='\r'){if(src[i]==='\n')i++}else if(n!=='\n')o+=n;continue}if(h==='(')d++;else if(h===')'&&!--d)break;o+=h}return{s:o}}
+  if(c===60&&src[i+1]==='<'){i+=2;const d={};for(;;){skip();if(i>=L)break;if(src[i]==='>'&&src[i+1]==='>'){i+=2;break}const k=obj();skip();if(i>=L)break;const v=obj();if(k&&k.n)d[k.n]=v}return{d}}
+  if(c===60){const e=src.indexOf('>',i),h=src.slice(i+1,e<0?L:e).replace(/[^0-9a-fA-F]/g,'');i=e<0?L:e+1;let o='';for(let k=0;k<h.length;k+=2)o+=String.fromCharCode(parseInt(h[k]+(h[k+1]||'0'),16));return{s:o}}
+  if(c===91){i++;const r=[];for(;;){skip();if(i>=L)break;if(src[i]===']'){i++;break}r.push(obj())}return r}
+  if(c===47){let j=i+1;while(j<L&&!WS(src.charCodeAt(j))&&!DL(src.charCodeAt(j)))j++;const n=src.slice(i+1,j);i=j;return{n}}
+  if(c===41||c===62||c===93||c===123||c===125){i++;return null}
+  let j=i;while(j<L&&!WS(src.charCodeAt(j))&&!DL(src.charCodeAt(j)))j++;if(j===i)j++;const w=src.slice(i,j);i=j;
+  if(/^[-+.\d]/.test(w))return+w||0;if(w==='true'||w==='false'||w==='null')return w==='true';return{op:w}};
+ for(;;){skip();if(i>=L)break;const st=i,v=obj();
+  if(v&&v.op){const o={op:v.op,args,a:a<0?st:a,b:i};if(v.op==='BI'){const m=src.slice(i).search(/\sEI(?=\s|$)/);i=m<0?L:i+m+3;o.b=i}ops.push(o);args=[];a=-1}
+  else{if(a<0)a=st;args.push(v)}}
+ return ops}
+function csRes(doc,pg){const{PDFName,PDFDict,PDFArray}=PDFLib,L=v=>v&&doc.context.lookup(v),num=v=>{v=L(v);return v&&v.asNumber?v.asNumber():0},arr=v=>{v=L(v);return v instanceof PDFArray?v.asArray():null},K=k=>String(k).slice(1),gt=(d,k)=>d.get(PDFName.of(k));
+ const r={fonts:{},xo:{},gs:{}};let R=null;try{R=pg.node.Resources()}catch(e){}if(!R)return r;
+ const F=L(gt(R,'Font'));if(F instanceof PDFDict)F.entries().forEach(([k,v])=>{const f=L(v);if(!(f instanceof PDFDict))return;const st=String(gt(f,'Subtype'));
+  if(st==='/Type0'){const ds=arr(gt(f,'DescendantFonts')),d=ds&&L(ds[0]),W={};let dw=1000;
+   if(d instanceof PDFDict){if(gt(d,'DW'))dw=num(gt(d,'DW'));const w=arr(gt(d,'W'))||[];for(let j=0;j<w.length;){const c0=num(w[j]),nx=L(w[j+1]);if(nx instanceof PDFArray){nx.asArray().forEach((x,t)=>W[c0+t]=num(x));j+=2}else{const c1=num(w[j+1]),wv=num(w[j+2]);if(c1-c0<65536)for(let c=c0;c<=c1;c++)W[c]=wv;j+=3}}}
+   r.fonts[K(k)]={two:true,w:c=>W[c]??dw}}
+  else{const ws=arr(gt(f,'Widths')),fc=num(gt(f,'FirstChar')),fd=L(gt(f,'FontDescriptor')),mw=fd instanceof PDFDict&&gt(fd,'MissingWidth')?num(gt(fd,'MissingWidth')):0,fm=st==='/Type3'?arr(gt(f,'FontMatrix')):null,k3=fm?num(fm[0])*1000:1,W=ws?ws.map(num):null;
+   r.fonts[K(k)]={two:false,w:c=>{if(!W)return 550;const v=W[c-fc];return v==null?(mw||550):v*k3}}}});
+ const X=L(gt(R,'XObject'));if(X instanceof PDFDict)X.entries().forEach(([k,v])=>{const o=L(v),d=o&&o.dict;if(!d)return;const bb=arr(d.get(PDFName.of('BBox'))),mt=arr(d.get(PDFName.of('Matrix')));
+  r.xo[K(k)]={img:String(d.get(PDFName.of('Subtype')))==='/Image',bbox:bb&&bb.map(num),mat:mt&&mt.length===6?mt.map(num):null,ref:String(v)}});
+ const G=L(gt(R,'ExtGState'));if(G instanceof PDFDict)G.entries().forEach(([k,v])=>{const g=L(v);if(!(g instanceof PDFDict))return;const ca=gt(g,'ca'),CA=gt(g,'CA');r.gs[K(k)]={ca:ca?num(ca):null,CA:CA?num(CA):null}});
+ return r}
+function csUnits(ops,res,src){
+ let G={m:MI,al:1,f:null,fs:12,tc:0,tw:0,th:1,tl:0,rise:0,tr:0},tm=MI,tlm=MI,path=[],pa=-1;const st=[],qs=[],mc=[],U=[],groups=[],bts=[];
+ const qd=(m,x0,y0,x1,y1)=>[mapp(m,x0,y0),mapp(m,x1,y0),mapp(m,x1,y1),mapp(m,x0,y1)],rot=m=>Math.abs(m[1])+Math.abs(m[2])>.05*(Math.abs(m[0])+Math.abs(m[3]));
+ const add=(k,q,e,sig,m,txt)=>U.push({k,q:[q],e:[e],sig,txt:txt||'',bt:k==='text'?bts.length-1:-1,wm:G.al<.98||mc.some(Boolean)||(!!m&&rot(m))});
+ const show=(o,items,r)=>{const F=res.fonts[G.f]||{two:false,w:()=>550};let x=0,txt='';
+  for(const it of items){if(typeof it==='number'){x-=it/1000*G.fs*G.th;continue}if(!it||typeof it.s!=='string')continue;const t=it.s;
+   if(F.two){for(let k=0;k+1<t.length;k+=2)x+=(F.w(t.charCodeAt(k)<<8|t.charCodeAt(k+1))/1000*G.fs+G.tc)*G.th}
+   else for(let k=0;k<t.length;k++){const c=t.charCodeAt(k);x+=(F.w(c)/1000*G.fs+G.tc+(c===32?G.tw:0))*G.th;if(c>=32&&c<127)txt+=t[k]}}
+  const m=mmul(tm,G.m),lo=G.rise-.22*G.fs,hi=G.rise+.9*G.fs;
+  if(Math.abs(x)>.01&&G.tr!==3&&G.tr!==7)add('text',qd(m,Math.min(0,x),lo,Math.max(0,x),hi),{a:o.a,b:o.b,r},'t'+src.slice(o.a,o.b),m,txt);
+  tm=mmul([1,0,0,1,x,0],tm)};
+ const nl=()=>{tlm=mmul([1,0,0,1,0,-G.tl],tlm);tm=tlm};
+ for(const o of ops){const A=o.args,n=k=>typeof A[k]==='number'?A[k]:0,six=()=>[0,1,2,3,4,5].map(n);
+  switch(o.op){
+   case 'q':st.push(G);G={...G};qs.push(U.length);break;
+   case 'Q':{if(st.length)G=st.pop();const u0=qs.pop();if(u0!=null&&U.length>u0)groups.push({u0,u1:U.length});break}
+   case 'cm':G.m=mmul(six(),G.m);break;
+   case 'gs':{const g=res.gs[A[0]&&A[0].n];if(g&&(g.ca!=null||g.CA!=null))G.al=Math.min(g.ca??1,g.CA??1);break}
+   case 'BDC':case 'BMC':{const t=A[0]&&A[0].n;mc.push(t==='Artifact'||t==='OC'||t==='Watermark');break}
+   case 'EMC':mc.pop();break;
+   case 'BT':tm=tlm=MI;bts.push({u0:U.length,u1:U.length});break;
+   case 'ET':if(bts.length)bts[bts.length-1].u1=U.length;break;
+   case 'Tf':G.f=A[0]&&A[0].n;G.fs=n(1);break;
+   case 'Tc':G.tc=n(0);break;case 'Tw':G.tw=n(0);break;case 'Tz':G.th=n(0)/100;break;case 'TL':G.tl=n(0);break;case 'Ts':G.rise=n(0);break;case 'Tr':G.tr=n(0);break;
+   case 'TD':G.tl=-n(1);tlm=mmul([1,0,0,1,n(0),n(1)],tlm);tm=tlm;break;
+   case 'Td':tlm=mmul([1,0,0,1,n(0),n(1)],tlm);tm=tlm;break;
+   case 'Tm':tlm=tm=six();break;
+   case 'T*':nl();break;
+   case 'Tj':show(o,[A[0]],' ');break;
+   case 'TJ':show(o,Array.isArray(A[0])?A[0]:[],' ');break;
+   case "'":nl();show(o,[A[0]],' T* ');break;
+   case '"':G.tw=n(0);G.tc=n(1);nl();show(o,[A[2]],` ${n(0)} Tw ${n(1)} Tc T* `);break;
+   case 'm':case 'l':if(pa<0)pa=o.a;path.push(mapp(G.m,n(0),n(1)));break;
+   case 'c':if(pa<0)pa=o.a;path.push(mapp(G.m,n(0),n(1)),mapp(G.m,n(2),n(3)),mapp(G.m,n(4),n(5)));break;
+   case 'v':case 'y':if(pa<0)pa=o.a;path.push(mapp(G.m,n(0),n(1)),mapp(G.m,n(2),n(3)));break;
+   case 're':{if(pa<0)pa=o.a;const x=n(0),y=n(1),w=n(2),h=n(3);path.push(mapp(G.m,x,y),mapp(G.m,x+w,y),mapp(G.m,x+w,y+h),mapp(G.m,x,y+h));break}
+   case 'S':case 's':case 'f':case 'F':case 'f*':case 'B':case 'B*':case 'b':case 'b*':
+    if(path.length){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of path){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}const raw=src.slice(pa,o.b);
+     add('path',[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],{a:pa,b:o.b,r:' '},'p'+raw.length+raw.slice(0,300)+raw.slice(-80),null)}
+    path=[];pa=-1;break;
+   case 'n':path=[];pa=-1;break;
+   case 'Do':{const X=res.xo[A[0]&&A[0].n];if(!X)break;const m=X.img||!X.mat?G.m:mmul(X.mat,G.m),b=!X.img&&X.bbox&&X.bbox.length===4?X.bbox:[0,0,1,1];
+    add(X.img?'img':'form',qd(m,b[0],b[1],b[2],b[3]),{a:o.a,b:o.b,r:' '},'x'+X.ref,m);break}
+   case 'BI':add('img',qd(G.m,0,0,1,1),{a:o.a,b:o.b,r:' '},'i'+(o.b-o.a)+src.slice(o.a,o.a+200),G.m);break}}
+ return{U,groups,bts}}
+function pageSrc(doc,pg){const{PDFArray,PDFRawStream,decodePDFRawStream}=PDFLib;const C=pg.node.Contents(),list=C instanceof PDFArray?C.asArray().map(r=>doc.context.lookup(r)):C?[C]:[],parts=[];
+ for(const x of list){if(!(x instanceof PDFRawStream))return null;parts.push(b2s(decodePDFRawStream(x).decode()))}return parts.join('\n')}
+function wmLib(d){S.wmA=S.wmA||{libs:[],pg:{}};if(!S.wmA.libs[d])S.wmA.libs[d]=PDFLib.PDFDocument.load(S.srcs[d].bytes,{ignoreEncryption:true,updateMetadata:false});return S.wmA.libs[d]}
+async function wmAnalyze(d,n){const doc=await wmLib(d),C=S.wmA,key=d+':'+n;if(C.pg[key])return C.pg[key];const{PDFDict,PDFArray,PDFName}=PDFLib,pg=doc.getPage(n-1);
+ let src=null;try{src=pageSrc(doc,pg)}catch(e){}
+ let out={U:[],groups:[],bts:[]};if(src!=null)try{out=csUnits(csOps(src),csRes(doc,pg),src)}catch(e){}
+ try{const an=pg.node.Annots();if(an)an.asArray().forEach(r=>{const a=doc.context.lookup(r);if(!(a instanceof PDFDict))return;const t=String(a.get(PDFName.of('Subtype')));if(t==='/Popup'||t==='/Link')return;
+  const R=a.lookup(PDFName.of('Rect'));if(!(R instanceof PDFArray))return;const[x0,y0,x1,y1]=R.asArray().map(v=>v.asNumber?v.asNumber():0);
+  out.U.push({k:'annot',q:[[[x0,y0],[x1,y0],[x1,y1],[x0,y1]]],e:[{annot:String(r)}],sig:'a'+t,txt:'',bt:-1,wm:t==='/Watermark'||t==='/Stamp'})})}catch(e){}
+ out.U.forEach(u=>{u.ar=u.q.reduce((t,q)=>t+wArea(q),0);const c=u.q[0].reduce((t,p)=>[t[0]+p[0]/4,t[1]+p[1]/4],[0,0]);u.sig+='@'+Math.round(c[0]/3)+','+Math.round(c[1]/3)});
+ Object.assign(out,{src,doc,pg});return C.pg[key]=out}
+async function wmPickAt(p,x,y,e){const i=p.i,ent=S.pm[i];closePop();if(!ent||ent.blank){toast('هذه صفحة فارغة');return}
+ let A;try{A=await wmAnalyze(ent.d,ent.n)}catch(err){toast('تعذّر قراءة محتوى هذه الصفحة');return}
+ const page=await getPg(i),vp=vpOf(page,i,1),[ux,uy]=vp.convertToPdfPoint(x,y),v=page.view,PA=Math.abs((v[2]-v[0])*(v[3]-v[1]))||1,tol=6/S.zoom;
+ const hits=[];A.U.forEach((u,k)=>{if(u.q.some(q=>wPip(ux,uy,q)||wDist(ux,uy,q)<tol))hits.push(k)});
+ const old=S.wmSel;S.wmSel=null;if(old)redraw(old.page);
+ if(!hits.length){toast('لم أجد عنصراً هنا. انقر على حروف العلامة المائية نفسها');return}
+ hits.sort((a,b)=>{const m=A.U[a],n=A.U[b];return(m.ar>.8*PA)-(n.ar>.8*PA)||(n.wm-m.wm)||m.ar-n.ar});
+ S.wmSel={page:i,A,vp,hits,h:0,lvl:0,x:e.clientX,y:e.clientY};wmShow()}
+function wmLevels(){const s=S.wmSel,A=s.A,u=s.hits[s.h],tot=A.U.length,L=[[u]],U0=A.U[u];
+ if(U0.bt>=0){const B=A.bts[U0.bt];if(B&&B.u1-B.u0>1&&B.u1-B.u0<tot*.6)L.push(wRange(B.u0,B.u1))}
+ A.groups.filter(g=>g.u0<=u&&u<g.u1).sort((a,b)=>(a.u1-a.u0)-(b.u1-b.u0)).forEach(g=>{const n=g.u1-g.u0;if(n>L[L.length-1].length&&n<tot*.6&&n<=500)L.push(wRange(g.u0,g.u1))});
+ return L}
+async function wmMatches(){const s=S.wmSel,sigs=s.set.map(k=>s.A.U[k].sig),out=[];
+ for(let d=0;d<S.srcs.length;d++){let doc;try{doc=await wmLib(d)}catch(e){continue}const N=doc.getPageCount();if(N>500)continue;
+  for(let n=1;n<=N;n++){let B;try{B=await wmAnalyze(d,n)}catch(e){continue}const m={};B.U.forEach((u,k)=>(m[u.sig]=m[u.sig]||[]).push(k));const used=[];let ok=true;
+   for(const g of sigs){const l=m[g];if(!l||!l.length){ok=false;break}used.push(l.shift())}if(ok)out.push({d,n,units:used})}}
+ return out}
+async function wmShow(){const s=S.wmSel;s.L=wmLevels();s.lvl=Math.min(s.lvl,s.L.length-1);s.set=s.L[s.lvl];
+ s.polys=[];s.set.forEach(k=>s.A.U[k].q.forEach(q=>s.polys.push(q.map(([x,y])=>s.vp.convertToViewportPoint(x,y)))));redraw(s.page);
+ const mt=await wmMatches();if(S.wmSel!==s)return;s.matches=mt;
+ const U=s.A.U,u=U[s.set[0]],kinds={text:'نص',img:'صورة',form:'مجموعة رسوم',path:'شكل مرسوم',annot:'عنصر مضاف فوق الصفحة'},txt=s.set.map(k=>U[k].txt).join('').trim();
+ const it=[{label:(s.set.length>1?`${s.set.length} عناصر محددة`:'المحدَّد: '+kinds[u.k])+(txt?` «${txt.slice(0,28)}${txt.length>28?'…':''}»`:'')},
+  {html:'🗑 إزالة من هذه الصفحة',fn:()=>wmRemove(false)}];
+ if(mt.length>1)it.push({html:`🗑 إزالة من كل الصفحات (${mt.length} صفحة)`,fn:()=>wmRemove(true)});
+ it.push('-');
+ if(s.lvl<s.L.length-1)it.push({html:'⤢ تحديد أوسع حول العنصر',fn:()=>{s.lvl++;wmShow()}});
+ if(s.lvl>0)it.push({html:'⤡ تحديد أضيق',fn:()=>{s.lvl--;wmShow()}});
+ if(s.hits.length>1)it.push({html:`⇄ عنصر آخر في هذا الموضع (${s.h+1} من ${s.hits.length})`,fn:()=>{s.h=(s.h+1)%s.hits.length;s.lvl=0;wmShow()}});
+ it.push({html:'✕ إلغاء التحديد',fn:wmClear});
+ pop({getBoundingClientRect:()=>({bottom:s.y+10,right:s.x+24})},it)}
+function wmClear(){const s=S.wmSel;S.wmSel=null;closePop();if(s)redraw(s.page)}
+function wmApply(doc,A,ids){const{PDFName,PDFArray}=PDFLib,ed=[],an=new Set();ids.forEach(k=>A.U[k].e.forEach(x=>x.annot?an.add(x.annot):ed.push(x)));
+ if(ed.length&&A.src!=null){ed.sort((a,b)=>a.a-b.a);let o='',p=0;for(const x of ed){if(x.a<p)continue;o+=A.src.slice(p,x.a)+x.r;p=x.b}o+=A.src.slice(p);A.pg.node.set(PDFName.of('Contents'),doc.context.register(doc.context.flateStream(s2b(o))))}
+ if(an.size){const a=A.pg.node.lookup(PDFName.of('Annots'));if(a instanceof PDFArray)A.pg.node.set(PDFName.of('Annots'),doc.context.obj(a.asArray().filter(r=>!an.has(String(r)))))}}
+async function wmRemove(all){const s=S.wmSel;if(!s)return;const e=S.pm[s.page],T=all&&s.matches?s.matches:[{d:e.d,n:e.n,units:s.set}],by={};T.forEach(t=>(by[t.d]=by[t.d]||[]).push(t));
+ const prev=S.srcs.map(x=>x.bytes),list=prev.slice();toast('جارٍ الإزالة…');
+ try{for(const d in by){const doc=await wmLib(+d);for(const t of by[d])wmApply(doc,await wmAnalyze(+d,t.n),t.units);list[d]=await doc.save()}}catch(err){toast('تعذّرت الإزالة');S.wmA=null;return}
+ if(!S.wmOrigMem){S.wmOrigMem=prev;if(!S.sample&&!S.wmo)idbSet('wmorig:'+S.key,prev).catch(()=>{})}
+ (S.wmUndo=S.wmUndo||[]).push(prev);closePop();await swapBytes(list);S.wmo=true;changed();wmBar();
+ toast(T.length>1?`أُزيل العنصر من ${T.length} صفحة`:'أُزيل العنصر من الصفحة')}
+async function wmUndoStep(){const u=S.wmUndo&&S.wmUndo.pop();if(!u)return;if(u.length!==S.srcs.length){S.wmUndo=[];wmBar();toast('لا يمكن التراجع بعد دمج ملف جديد');return}
+ await swapBytes(u);changed();wmBar();toast('تم التراجع عن آخر إزالة')}
 function fit(){const w=$('viewer').clientWidth-(innerWidth<820?16:48)-44;const pw=Math.max(...S.dims.map(d=>d[0]));S.zoom=Math.max(.3,Math.min(1.6,w/pw));build()}
 function setZoom(z){S.zoom=Math.max(.3,Math.min(4,z));build()}
 $('zin').onclick=()=>setZoom(S.zoom*1.2);$('zout').onclick=()=>setZoom(S.zoom/1.2);$('zfit').onclick=fit;
@@ -712,6 +853,7 @@ function redraw(i,fast){
  if(S.wm)drawWM(ctx,p.w,p.h);
  S.anns.forEach(a=>{if(a.page===i&&a.type!=='note'&&a!==S.editing)draw(ctx,a)});
  if(S.live&&S.live.page===i)draw(ctx,S.live);
+ const ws=S.wmSel;if(ws&&ws.page===i&&ws.polys){ctx.save();ctx.fillStyle='rgba(200,16,46,.16)';ctx.strokeStyle='#c8102e';ctx.lineWidth=2/z;ctx.setLineDash([6/z,4/z]);ws.polys.forEach(q=>{ctx.beginPath();q.forEach(([x,y],k)=>k?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill();ctx.stroke()});ctx.restore()}
  S.hits.forEach((h,k)=>{if(h.page!==i)return;ctx.fillStyle=k===S.hit?'rgba(234,88,12,.45)':'rgba(234,88,12,.2)';ctx.fillRect(h.x-1,h.y-1,h.w+2,h.h+2);if(k===S.hit){ctx.strokeStyle='#ea580c';ctx.lineWidth=1.5/z;ctx.strokeRect(h.x-1,h.y-1,h.w+2,h.h+2)}});
  const s=selAnn();if(s&&s.page===i&&s.type!=='note'){const[x1,y1,x2,y2]=bbox(s);ctx.save();ctx.setLineDash([4/z,3/z]);ctx.lineWidth=1/z;ctx.strokeStyle='#c8102e';ctx.strokeRect(x1-3,y1-3,x2-x1+6,y2-y1+6);
   if(RESIZABLE(s.type)){ctx.setLineDash([]);ctx.fillStyle='#fff';const hs=10/z;ctx.fillRect(x2+3-hs/2,y2+3-hs/2,hs,hs);ctx.strokeRect(x2+3-hs/2,y2+3-hs/2,hs,hs)}ctx.restore()}
@@ -762,7 +904,7 @@ function bind(p){
  const pos=e=>{const r=p.ac.getBoundingClientRect();return[(e.clientX-r.left)/S.zoom,(e.clientY-r.top)/S.zoom]};
  p.ac.addEventListener('pointerdown',e=>{
   const penErase=e.pointerType==='pen'&&(e.button===5||e.button===2||(e.buttons&34)>0);hideTip();
-  S.cur=p.i;track();if((S.tool==='hand'||e.button>0)&&!penErase)return;
+  S.cur=p.i;track();if(S.wmPick){if(e.button>0||palmy(e))return;e.preventDefault();const[x,y]=pos(e);wmPickAt(p,x,y,e);return}if((S.tool==='hand'||e.button>0)&&!penErase)return;
   if(palmy(e))return;
   e.preventDefault();const[x,y]=pos(e);
   if(S.editing){commitEditor();if(S.tool==='text')return}
