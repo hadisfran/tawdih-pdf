@@ -611,7 +611,10 @@ function csRes(doc,pg){const{PDFName,PDFDict,PDFArray}=PDFLib,L=v=>v&&doc.contex
   else{const ws=arr(gt(f,'Widths')),fc=num(gt(f,'FirstChar')),fd=L(gt(f,'FontDescriptor')),mw=fd instanceof PDFDict&&gt(fd,'MissingWidth')?num(gt(fd,'MissingWidth')):0,fm=st==='/Type3'?arr(gt(f,'FontMatrix')):null,k3=fm?num(fm[0])*1000:1,W=ws?ws.map(num):null;
    r.fonts[K(k)]={two:false,w:c=>{if(!W)return 550;const v=W[c-fc];return v==null?(mw||550):v*k3}}}});
  const X=L(gt(R,'XObject'));if(X instanceof PDFDict)X.entries().forEach(([k,v])=>{const o=L(v),d=o&&o.dict;if(!d)return;const bb=arr(d.get(PDFName.of('BBox'))),mt=arr(d.get(PDFName.of('Matrix')));
-  r.xo[K(k)]={img:String(d.get(PDFName.of('Subtype')))==='/Image',bbox:bb&&bb.map(num),mat:mt&&mt.length===6?mt.map(num):null,ref:String(v),fp:o.contents?wHash(b2s(o.contents.subarray(0,4096)))+'.'+o.contents.length:String(v)}});
+  const img=String(d.get(PDFName.of('Subtype')))==='/Image',px=img?num(d.get(PDFName.of('Width')))+'x'+num(d.get(PDFName.of('Height'))):'';let fp=String(v);
+  try{if(img)fp='i'+px+'.'+wHash(b2s(o.contents.subarray(0,4096)))+'.'+o.contents.length;else{const t=b2s(PDFLib.decodePDFRawStream(o).decode()).replace(/\/[^\s\/\[\]()<>{}%]+/g,'/').replace(/-?\d*\.\d+|-?\d+/g,m=>String(Math.round(+m)));fp='f'+wHash(t)+'.'+t.length}}catch(e){}
+  let wmx=false;try{if(!img){const t=b2s(PDFLib.decodePDFRawStream(o).decode());wmx=/\bgs\b|\/Artifact|\/OC\b/.test(t)}}catch(e){}
+  r.xo[K(k)]={img,px,wmx,bbox:bb&&bb.map(num),mat:mt&&mt.length===6?mt.map(num):null,ref:String(v),fp}});
  const G=L(gt(R,'ExtGState'));if(G instanceof PDFDict)G.entries().forEach(([k,v])=>{const g=L(v);if(!(g instanceof PDFDict))return;const ca=gt(g,'ca'),CA=gt(g,'CA');r.gs[K(k)]={ca:ca?num(ca):null,CA:CA?num(CA):null}});
  return r}
 const wHash=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)};
@@ -619,17 +622,29 @@ const wHash=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);
 function wPathFp(path,x0,y0,x1,y1,op,G){const w=x1-x0,h=y1-y0,M=Math.max(w,h,1e-6),N=path.length,st=Math.max(1,Math.floor(N/400));let nm='';
  for(let k=0;k<N;k+=st){const[x,y]=path[k];nm+=Math.round((x-x0)/M*100)+','+Math.round((y-y0)/M*100)+';'}
  return'p|'+op+'|'+N+'|'+(w/Math.max(h,1e-6)).toFixed(1)+'|'+wHash(nm)+(N<10?'|'+Math.round(w)+'x'+Math.round(h):'')+'|'+G.fc+'|'+G.scl}
+/* light colours are typical of watermarks */
+function wLight(c){const m=/^([a-zA-Z]+)(.*)$/.exec(c||'');if(!m)return false;const v=m[2].split(',').map(Number).filter(x=>!isNaN(x));const op=m[1].toLowerCase();
+ if(op==='g'||(v.length===1&&op!=='cs'))return v[0]>=.55&&v[0]<.99;if(op==='rg'||v.length===3)return Math.min(...v)>=.5&&Math.min(...v)<.99;if(op==='k'||v.length===4)return Math.max(...v)<=.4&&Math.max(...v)>.01;return false}
+/* do two parts look alike? (same kind, size, angle, colour and transparency, even if written differently in the file) */
+const wNear=(a,b,t)=>Math.abs(a-b)<=t*Math.max(Math.abs(a),Math.abs(b),1);
+function wSimilar(a,b){if(a.fp&&a.fp===b.fp)return true;if(a.k!==b.k||a.k==='annot')return false;
+ const dA=Math.abs(a.da-b.da)%360;if(Math.min(dA,360-dA)>2)return false;
+ if(!wNear(a.dw,b.dw,.06)||!wNear(a.dh,b.dh,.06)||String(a.n)!==String(b.n))return false;
+ const sa=a.sty.split('|'),sb=b.sty.split('|');if(sa[1]!==sb[1])return false;
+ if(a.k==='text'){if(!((a.wm&&b.wm)||(a.txt&&a.txt===b.txt)||(a.dh>=30&&b.dh>=30)))return false;if(sa[3]!==sb[3])return false}
+ if(a.k==='path'&&(sa[3]!==sb[3]||sa[4]!==sb[4]||a.fp.split('|')[1]!==b.fp.split('|')[1]))return false;
+ return true}
 function csUnits(ops,res,src){
  let G={m:MI,al:1,f:null,fs:12,tc:0,tw:0,th:1,tl:0,rise:0,tr:0,fc:'g0',scl:'G0'},tm=MI,tlm=MI,path=[],pa=-1;const st=[],qs=[],mc=[],U=[],groups=[],bts=[];
  const qd=(m,x0,y0,x1,y1)=>[mapp(m,x0,y0),mapp(m,x1,y0),mapp(m,x1,y1),mapp(m,x0,y1)],rot=m=>Math.abs(m[1])+Math.abs(m[2])>.05*(Math.abs(m[0])+Math.abs(m[3]));
  const ang=m=>m?Math.round(Math.atan2(m[1],m[0])*180/Math.PI):0;
- const add=(k,q,e,sig,m,txt,fp)=>U.push({k,q:[q],e:[e],sig,txt:txt||'',fp,sty:k+'|'+Math.round(G.al*20)+'|'+ang(m)+'|'+G.fc+'|'+G.scl+'|'+(mc.some(Boolean)?1:0),bt:k==='text'?bts.length-1:-1,wm:G.al<.98||mc.some(Boolean)||(!!m&&rot(m))});
+ const add=(k,q,e,sig,m,txt,fp,n)=>U.push({k,q:[q],e:[e],sig,txt:txt||'',fp,n:n||0,sty:k+'|'+Math.round(G.al*20)+'|'+ang(m)+'|'+G.fc+'|'+G.scl+'|'+(mc.some(Boolean)?1:0),bt:k==='text'?bts.length-1:-1,wm:G.al<.98||mc.some(Boolean)||(!!m&&rot(m))||wLight(k==='path'&&/^p\|[sS]/.test(fp||'')?G.scl:G.fc)});
  const show=(o,items,r)=>{const F=res.fonts[G.f]||{two:false,w:()=>550};let x=0,txt='',raw='';
   for(const it of items){if(typeof it==='number'){x-=it/1000*G.fs*G.th;continue}if(!it||typeof it.s!=='string')continue;const t=it.s;raw+=t;
    if(F.two){for(let k=0;k+1<t.length;k+=2)x+=(F.w(t.charCodeAt(k)<<8|t.charCodeAt(k+1))/1000*G.fs+G.tc)*G.th}
    else for(let k=0;k<t.length;k++){const c=t.charCodeAt(k);x+=(F.w(c)/1000*G.fs+G.tc+(c===32?G.tw:0))*G.th;if(c>=32&&c<127)txt+=t[k]}}
   const m=mmul(tm,G.m),lo=G.rise-.22*G.fs,hi=G.rise+.9*G.fs;
-  if(Math.abs(x)>.01&&G.tr!==3&&G.tr!==7)add('text',qd(m,Math.min(0,x),lo,Math.max(0,x),hi),{a:o.a,b:o.b,r},'t'+src.slice(o.a,o.b),m,txt,'t|'+raw.length+'|'+wHash(raw)+'|'+ang(m));
+  if(Math.abs(x)>.01&&G.tr!==3&&G.tr!==7)add('text',qd(m,Math.min(0,x),lo,Math.max(0,x),hi),{a:o.a,b:o.b,r},'t'+src.slice(o.a,o.b),m,txt,'t|'+raw.length+'|'+wHash(raw)+'|'+ang(m),F.two?raw.length/2:raw.length);
   tm=mmul([1,0,0,1,x,0],tm)};
  const nl=()=>{tlm=mmul([1,0,0,1,0,-G.tl],tlm);tm=tlm};
  for(const o of ops){const A=o.args,n=k=>typeof A[k]==='number'?A[k]:0,six=()=>[0,1,2,3,4,5].map(n);
@@ -660,11 +675,11 @@ function csUnits(ops,res,src){
    case 're':{if(pa<0)pa=o.a;const x=n(0),y=n(1),w=n(2),h=n(3);path.push(mapp(G.m,x,y),mapp(G.m,x+w,y),mapp(G.m,x+w,y+h),mapp(G.m,x,y+h));break}
    case 'S':case 's':case 'f':case 'F':case 'f*':case 'B':case 'B*':case 'b':case 'b*':
     if(path.length){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of path){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}const raw=src.slice(pa,o.b);
-     add('path',[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],{a:pa,b:o.b,r:' '},'p'+raw.length+raw.slice(0,300)+raw.slice(-80),null,'',wPathFp(path,x0,y0,x1,y1,o.op,G))}
+     add('path',[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],{a:pa,b:o.b,r:' '},'p'+raw.length+raw.slice(0,300)+raw.slice(-80),null,'',wPathFp(path,x0,y0,x1,y1,o.op,G),path.length)}
     path=[];pa=-1;break;
    case 'n':path=[];pa=-1;break;
    case 'Do':{const X=res.xo[A[0]&&A[0].n];if(!X)break;const m=X.img||!X.mat?G.m:mmul(X.mat,G.m),b=!X.img&&X.bbox&&X.bbox.length===4?X.bbox:[0,0,1,1];
-    add(X.img?'img':'form',qd(m,b[0],b[1],b[2],b[3]),{a:o.a,b:o.b,r:' '},'x'+X.ref,m,'','x|'+X.fp+(X.img?'':'|'+ang(m)));break}
+    add(X.img?'img':'form',qd(m,b[0],b[1],b[2],b[3]),{a:o.a,b:o.b,r:' '},'x'+X.ref,m,'','x|'+X.fp+(X.img?'':'|'+ang(m)),X.px);if(X.wmx)U[U.length-1].wm=true;break}
    case 'BI':add('img',qd(G.m,0,0,1,1),{a:o.a,b:o.b,r:' '},'i'+(o.b-o.a)+src.slice(o.a,o.a+200),G.m,'','i|'+wHash(src.slice(o.a,o.b)));break}}
  return{U,groups,bts}}
 function pageSrc(doc,pg){const{PDFArray,PDFRawStream,decodePDFRawStream}=PDFLib;const C=pg.node.Contents(),list=C instanceof PDFArray?C.asArray().map(r=>doc.context.lookup(r)):C?[C]:[],parts=[];
@@ -676,7 +691,7 @@ async function wmAnalyze(d,n){const doc=await wmLib(d),C=S.wmA,key=d+':'+n;if(C.
  try{const an=pg.node.Annots();if(an)an.asArray().forEach(r=>{const a=doc.context.lookup(r);if(!(a instanceof PDFDict))return;const t=String(a.get(PDFName.of('Subtype')));if(t==='/Popup'||t==='/Link')return;
   const R=a.lookup(PDFName.of('Rect'));if(!(R instanceof PDFArray))return;const[x0,y0,x1,y1]=R.asArray().map(v=>v.asNumber?v.asNumber():0);
   out.U.push({k:'annot',q:[[[x0,y0],[x1,y0],[x1,y1],[x0,y1]]],e:[{annot:String(r)}],sig:'a'+t,fp:'a|'+t+'|'+Math.round(x1-x0)+'x'+Math.round(y1-y0),sty:'annot',txt:'',bt:-1,wm:t==='/Watermark'||t==='/Stamp'})})}catch(e){}
- out.U.forEach(u=>{u.ar=u.q.reduce((t,q)=>t+wArea(q),0);const c=u.q[0].reduce((t,p)=>[t[0]+p[0]/4,t[1]+p[1]/4],[0,0]);u.sig+='@'+Math.round(c[0]/3)+','+Math.round(c[1]/3)});
+ out.U.forEach(u=>{const q0=u.q[0];u.dw=Math.hypot(q0[1][0]-q0[0][0],q0[1][1]-q0[0][1]);u.dh=Math.hypot(q0[3][0]-q0[0][0],q0[3][1]-q0[0][1]);u.da=Math.round(Math.atan2(q0[1][1]-q0[0][1],q0[1][0]-q0[0][0])*180/Math.PI);u.ar=u.q.reduce((t,q)=>t+wArea(q),0);const c=u.q[0].reduce((t,p)=>[t[0]+p[0]/4,t[1]+p[1]/4],[0,0]);u.sig+='@'+Math.round(c[0]/3)+','+Math.round(c[1]/3)});
  Object.assign(out,{src,doc,pg});return C.pg[key]=out}
 async function wmPickAt(p,x,y,e){const i=p.i,ent=S.pm[i];closePop();if(!ent||ent.blank){toast('هذه صفحة فارغة');return}
  let A;try{A=await wmAnalyze(ent.d,ent.n)}catch(err){toast('تعذّر قراءة محتوى هذه الصفحة');return}
@@ -684,16 +699,16 @@ async function wmPickAt(p,x,y,e){const i=p.i,ent=S.pm[i];closePop();if(!ent||ent
  const hits=[];A.U.forEach((u,k)=>{if(u.q.some(q=>wPip(ux,uy,q)||wDist(ux,uy,q)<tol))hits.push(k)});
  wmClear();
  if(!hits.length){toast('لم أجد عنصراً هنا. انقر على حروف العلامة المائية نفسها');return}
- hits.sort((a,b)=>{const m=A.U[a],n=A.U[b];return(m.ar>.8*PA)-(n.ar>.8*PA)||(n.wm-m.wm)||m.ar-n.ar});
+ hits.sort((a,b)=>{const m=A.U[a],n=A.U[b];const bt=u=>u.k==='text'&&!u.wm?1:0;return(m.ar>.8*PA)-(n.ar>.8*PA)||(n.wm-m.wm)||bt(m)-bt(n)||m.ar-n.ar});
  S.wmSel={page:i,A,vp,hits,h:0,lvl:-1,x:e.clientX,y:e.clientY};wmShow()}
 function wmLevels(){const s=S.wmSel,A=s.A,u=s.hits[s.h],tot=A.U.length,L=[[u]],U0=A.U[u];s.start=0;
  if(U0.wm&&U0.k!=='annot'){let a=u,b=u;while(a>0&&A.U[a-1].sty===U0.sty)a--;while(b<tot-1&&A.U[b+1].sty===U0.sty)b++;if(b>a&&b-a+1<tot*.6){L.push(wRange(a,b+1));s.start=1}}
  if(U0.bt>=0){const B=A.bts[U0.bt];if(B&&B.u1-B.u0>L[L.length-1].length&&B.u1-B.u0<tot*.6)L.push(wRange(B.u0,B.u1))}
  A.groups.filter(g=>g.u0<=u&&u<g.u1).sort((a,b)=>(a.u1-a.u0)-(b.u1-b.u0)).forEach(g=>{const n=g.u1-g.u0;if(n>L[L.length-1].length&&n<tot*.6&&n<=500)L.push(wRange(g.u0,g.u1))});
  return L}
-async function wmMatches(){const s=S.wmSel,F=new Set(s.set.map(k=>s.A.U[k].fp).filter(Boolean)),out=[];
+async function wmMatches(){const s=S.wmSel,Sel=s.set.map(k=>s.A.U[k]),F=new Set(s.set.map(k=>s.A.U[k].fp).filter(Boolean)),out=[];
  for(let d=0;d<S.srcs.length;d++){let doc;try{doc=await wmLib(d)}catch(e){continue}const N=doc.getPageCount();if(N>800)continue;
-  for(let n=1;n<=N;n++){let B;try{B=await wmAnalyze(d,n)}catch(e){continue}const units=[];B.U.forEach((u,k)=>{if(F.has(u.fp))units.push(k)});if(units.length)out.push({d,n,units})}}
+  for(let n=1;n<=N;n++){let B;try{B=await wmAnalyze(d,n)}catch(e){continue}const units=[];B.U.forEach((u,k)=>{if(F.has(u.fp)||Sel.some(a=>wSimilar(a,u)))units.push(k)});if(units.length)out.push({d,n,units})}}
  return out}
 async function wmShow(){const s=S.wmSel;s.L=wmLevels();if(s.lvl<0)s.lvl=s.start;s.lvl=Math.min(s.lvl,s.L.length-1);s.set=s.L[s.lvl];
  s.polys=[];s.set.forEach(k=>s.A.U[k].q.forEach(q=>s.polys.push(q.map(([x,y])=>s.vp.convertToViewportPoint(x,y)))));redraw(s.page);
@@ -701,18 +716,18 @@ async function wmShow(){const s=S.wmSel;s.L=wmLevels();if(s.lvl<0)s.lvl=s.start;
  const sim={};for(let i=0;i<S.pm.length;i++){const e=S.pm[i];if(!e||e.blank)continue;const m=mt.find(x=>x.d===e.d&&x.n===e.n);if(!m)continue;
   const pg=await getPg(i),B=await wmAnalyze(e.d,e.n);if(S.wmSel!==s)return;const v=vpOf(pg,i,1);sim[i]=[];
   m.units.forEach(k=>{if(i===s.page&&s.set.includes(k))return;B.U[k].q.forEach(q=>sim[i].push(q.map(([x,y])=>v.convertToViewportPoint(x,y))))})}
- const was=s.sim||{};s.sim=sim;S.pages.forEach(p=>{if(sim[p.i]||was[p.i])redraw(p.i)});if(toastEl){toastEl.remove();toastEl=null}
+ const was=s.sim||{};s.sim=sim;S.pages.forEach(p=>{if(sim[p.i]||was[p.i])redraw(p.i)});Object.keys({...sim,...was}).forEach(i=>drawThumb(+i));drawThumb(s.page);if(toastEl){toastEl.remove();toastEl=null}
  const U=s.A.U,u=U[s.set[0]],kinds={text:'نص',img:'صورة',form:'مجموعة رسوم',path:'شكل مرسوم',annot:'عنصر مضاف فوق الصفحة'},txt=[...new Set(s.set.map(k=>U[k].txt.trim()).filter(Boolean))].join(' · ');
- const it=[{label:(s.set.length>1?`المحدَّد: ${s.set.length} أجزاء`:'المحدَّد: '+kinds[u.k])+(txt?` «${txt.slice(0,28)}${txt.length>28?'…':''}»`:'')},
-  {html:tot>s.set.length?'🗑 إزالة المحدَّد فقط':'🗑 إزالة',fn:()=>wmRemove(false)}];
- if(tot>s.set.length)it.splice(1,0,{html:`🧹 إزالة كل ما يشابهه من المستند (${tot} في ${mt.length} صفحة)`,fn:()=>wmRemove(true)});
+ const it=[{label:(s.set.length>1?`المحدَّد: ${s.set.length} أجزاء`:'المحدَّد: '+kinds[u.k])+(txt?` «${txt.slice(0,28)}${txt.length>28?'…':''}»`:'')+(tot>s.set.length?` · وُجد مثله في ${mt.length} صفحة`:' · لم أجد مثله في صفحات أخرى')},
+  {html:tot>s.set.length?'🗑 حذف المحدَّد في هذه الصفحة فقط':'🗑 حذف',fn:()=>wmRemove(false)}];
+ if(tot>s.set.length)it.splice(1,0,{html:`<b>🧹 حذفه من كل الصفحات (${tot} موضعاً في ${mt.length} صفحة)</b>`,fn:()=>wmRemove(true)});
  it.push('-');
  if(s.lvl<s.L.length-1)it.push({html:'⤢ تحديد أوسع حول العنصر',fn:()=>{s.lvl++;wmShow()}});
  if(s.lvl>0)it.push({html:'⤡ تحديد أضيق',fn:()=>{s.lvl--;wmShow()}});
  if(s.hits.length>1)it.push({html:`⇄ عنصر آخر في هذا الموضع (${s.h+1} من ${s.hits.length})`,fn:()=>{s.h=(s.h+1)%s.hits.length;s.lvl=-1;wmShow()}});
  it.push({html:'✕ إلغاء التحديد',fn:wmClear});
  pop({getBoundingClientRect:()=>({bottom:s.y+10,right:s.x+24})},it)}
-function wmClear(){const s=S.wmSel;S.wmSel=null;closePop();if(s){redraw(s.page);Object.keys(s.sim||{}).forEach(i=>redraw(+i))}}
+function wmClear(){const s=S.wmSel;S.wmSel=null;closePop();if(s){redraw(s.page);drawThumb(s.page);Object.keys(s.sim||{}).forEach(i=>{redraw(+i);drawThumb(+i)})}}
 function wmApply(doc,A,ids){const{PDFName,PDFArray}=PDFLib,ed=[],an=new Set();ids.forEach(k=>A.U[k].e.forEach(x=>x.annot?an.add(x.annot):ed.push(x)));
  if(ed.length&&A.src!=null){ed.sort((a,b)=>a.a-b.a);let o='',p=0;for(const x of ed){if(x.a<p)continue;o+=A.src.slice(p,x.a)+x.r;p=x.b}o+=A.src.slice(p);A.pg.node.set(PDFName.of('Contents'),doc.context.register(doc.context.flateStream(s2b(o))))}
  if(an.size){const a=A.pg.node.lookup(PDFName.of('Annots'));if(a instanceof PDFArray)A.pg.node.set(PDFName.of('Annots'),doc.context.obj(a.asArray().filter(r=>!an.has(String(r)))))}}
@@ -802,6 +817,7 @@ function drawThumb(i){
  const t=$('thumbs').children[i];if(!t)return;const c=t.querySelector('canvas'),ctx=c.getContext('2d'),[w]=S.dims[i];
  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);if(S.tb[i]&&S.tb[i].complete&&S.tb[i].naturalWidth)ctx.drawImage(S.tb[i],0,0,c.width,c.height);
  const k=c.width/w;ctx.setTransform(k,0,0,k,0,0);if(S.wm)drawWM(ctx,w,S.dims[i][1]);
+ {const ws=S.wmSel;if(ws){const L=(ws.sim&&ws.sim[i]||[]).concat(ws.page===i?ws.polys||[]:[]);if(L.length){ctx.save();ctx.fillStyle='rgba(234,88,12,.45)';L.forEach(q=>{ctx.beginPath();q.forEach(([x,y],j)=>j?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill()});ctx.restore()}}}
  const mine=S.anns.filter(a=>a.page===i);
  mine.forEach(a=>{if(a.type==='note'){ctx.fillStyle=a.color;ctx.beginPath();ctx.arc(12,a.y,12,0,7);ctx.fill()}else draw(ctx,a)});
  const n=t.querySelector('i');n.hidden=!mine.length;n.textContent=mine.length;
