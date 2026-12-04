@@ -720,16 +720,23 @@ async function wmShow(){const s=S.wmSel;s.L=wmLevels();if(s.lvl<0)s.lvl=s.start;
   const pg=await getPg(i),B=await wmAnalyze(e.d,e.n);if(S.wmSel!==s)return;const v=vpOf(pg,i,1);sim[i]=[];
   m.units.forEach(k=>{if(i===s.page&&s.set.includes(k))return;B.U[k].q.forEach(q=>sim[i].push(q.map(([x,y])=>v.convertToViewportPoint(x,y))))})}
  const was=s.sim||{};s.sim=sim;S.pages.forEach(p=>{if(sim[p.i]||was[p.i])redraw(p.i)});Object.keys({...sim,...was}).forEach(i=>drawThumb(+i));drawThumb(s.page);if(toastEl){toastEl.remove();toastEl=null}
- const U=s.A.U,u=U[s.set[0]],kinds={text:'نص',img:'صورة',form:'مجموعة رسوم',path:'شكل مرسوم',annot:'عنصر مضاف فوق الصفحة'},txt=[...new Set(s.set.map(k=>U[k].txt.trim()).filter(Boolean))].join(' · ');
- const it=[{label:(s.set.length>1?`المحدَّد: ${s.set.length} أجزاء`:'المحدَّد: '+kinds[u.k])+(txt?` «${txt.slice(0,28)}${txt.length>28?'…':''}»`:'')+(tot>s.set.length?` · وُجد مثله في ${mt.length} صفحة`:' · لم أجد مثله في صفحات أخرى')},
+ const U=s.A.U,u=U[s.set[0]],kinds={text:'نص',img:'صورة',form:'مجموعة رسوم',path:'شكل مرسوم',annot:'عنصر مضاف فوق الصفحة'},txt=(await wmText(s))||[...new Set(s.set.map(k=>U[k].txt.trim()).filter(Boolean))].join(' · ');if(S.wmSel!==s)return;
+ const it=[{label:(s.set.length>1?`المحدَّد: ${kinds[u.k]} (${arN(s.set.length,'j')})`:'المحدَّد: '+kinds[u.k])+(txt?` «${txt.slice(0,40)}${txt.length>40?'…':''}»`:'')+(tot>s.set.length?` · وُجد مثله في ${arN(mt.length,'p')}`:' · لم أجد مثله في صفحات أخرى')},
   {html:tot>s.set.length?'🗑 حذف المحدَّد في هذه الصفحة فقط':'🗑 حذف',fn:()=>wmRemove(false)}];
- if(tot>s.set.length)it.splice(1,0,{html:`<b>🧹 حذفه من كل الصفحات (${tot} موضعاً في ${mt.length} صفحة)</b>`,fn:()=>wmRemove(true)});
+ if(tot>s.set.length)it.splice(1,0,{html:`<b>🧹 حذفه من كل الصفحات (${arN(tot,'m')} في ${arN(mt.length,'p')})</b>`,fn:()=>wmRemove(true)});
  it.push('-');
  if(s.lvl<s.L.length-1)it.push({html:'⤢ تحديد أوسع حول العنصر',fn:()=>{s.lvl++;wmShow()}});
  if(s.lvl>0)it.push({html:'⤡ تحديد أضيق',fn:()=>{s.lvl--;wmShow()}});
  if(s.hits.length>1)it.push({html:`⇄ عنصر آخر في هذا الموضع (${s.h+1} من ${s.hits.length})`,fn:()=>{s.h=(s.h+1)%s.hits.length;s.lvl=-1;wmShow()}});
  it.push({html:'✕ إلغاء التحديد',fn:wmClear});
  pop({getBoundingClientRect:()=>({bottom:s.y+10,right:s.x+24})},it)}
+const arN=(n,w)=>{const W={p:['صفحة واحدة','صفحتين','صفحات','صفحة'],m:['موضع واحد','موضعين','مواضع','موضعاً'],j:['جزء واحد','جزآن','أجزاء','جزءاً']}[w];return n===1?W[0]:n===2?W[1]:n<=10?n+' '+W[2]:n+' '+W[3]};
+/* the words of the selection as the reader sees them (pdf.js handles Arabic shaping and direction) */
+async function wmText(s){try{if(!s.tc)s.tc=await (await getPg(s.page)).getTextContent();
+ const U=s.set.map(k=>s.A.U[k]);
+ const out=s.tc.items.filter(it=>{if(!it.str||!it.str.trim())return false;const[a,b,c,d,x,y]=it.transform,l=Math.hypot(a,b)||1,w=(it.width||0)/2,mx=x+a/l*w,my=y+b/l*w,fs=Math.hypot(c,d),an=Math.round(Math.atan2(b,a)*180/Math.PI);
+  return U.some(u=>{const dA=Math.abs(an-u.da)%360;if(Math.min(dA,360-dA)>3)return false;if(u.k==='text'&&!wNear(fs*1.12,u.dh,.3))return false;return u.q.some(q=>wPip(mx,my,q)||wPip(x+a/l,y+b/l,q))})}).map(it=>it.str.trim());
+ const o2=out.filter((w,i,a)=>w!==a[i-1]);return o2.join(o2.every(w=>w.length===1)?'':' ').replace(/\s+/g,' ').trim()}catch(e){return''}}
 function wmClear(){const s=S.wmSel;S.wmSel=null;closePop();if(s){redraw(s.page);drawThumb(s.page);Object.keys(s.sim||{}).forEach(i=>{redraw(+i);drawThumb(+i)})}}
 function wmApply(doc,A,ids){const{PDFName,PDFArray}=PDFLib,ed=[],an=new Set();ids.forEach(k=>A.U[k].e.forEach(x=>x.annot?an.add(x.annot):ed.push(x)));
  if(ed.length&&A.src!=null){ed.sort((a,b)=>a.a-b.a);let o='',p=0;for(const x of ed){if(x.a<p)continue;o+=A.src.slice(p,x.a)+x.r;p=x.b}o+=A.src.slice(p);A.pg.node.set(PDFName.of('Contents'),doc.context.register(doc.context.flateStream(s2b(o))))}
@@ -739,7 +746,7 @@ async function wmRemove(all){const s=S.wmSel;if(!s)return;const e=S.pm[s.page],T
  try{for(const d in by){const doc=await wmLib(+d);for(const t of by[d])wmApply(doc,await wmAnalyze(+d,t.n),t.units);list[d]=await doc.save()}}catch(err){toast('تعذّرت الإزالة');S.wmA=null;return}
  if(!S.wmOrigMem){S.wmOrigMem=prev;if(!S.sample&&!S.wmo)idbSet('wmorig:'+S.key,prev).catch(()=>{})}
  (S.wmUndo=S.wmUndo||[]).push(prev);closePop();await swapBytes(list);S.wmo=true;changed();wmBar();
- const nU=T.reduce((t,x)=>t+x.units.length,0);toast(all?`أُزيل ${nU} عنصراً مشابهاً من ${T.length} صفحة`:'أُزيل المحدَّد')}
+ const nU=T.reduce((t,x)=>t+x.units.length,0);toast(all?`أُزيلت العلامة من ${arN(nU,'m')} في ${arN(T.length,'p')}`:'أُزيل المحدَّد')}
 async function wmUndoStep(){const u=S.wmUndo&&S.wmUndo.pop();if(!u)return;if(u.length!==S.srcs.length){S.wmUndo=[];wmBar();toast('لا يمكن التراجع بعد دمج ملف جديد');return}
  await swapBytes(u);changed();wmBar();toast('تم التراجع عن آخر إزالة')}
 function fit(){const w=$('viewer').clientWidth-(innerWidth<820?16:48)-44;const pw=Math.max(...S.dims.map(d=>d[0]));S.zoom=Math.max(.3,Math.min(1.6,w/pw));build()}
