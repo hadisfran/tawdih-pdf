@@ -968,7 +968,7 @@ $('clear').onclick=()=>{if(S.multi.size){delMulti();return}if(S.sel){const a=sel
 /* ---------- loading ---------- */
 function normalize(a){if(a.type==='note'){a.status=a.status||'open';a.replies=Array.isArray(a.replies)?a.replies:[];a.author=a.author||'أنا';a.time=a.time||Date.now()}if(a.type==='text')measure(a);if(a.type==='table')a.rows=a.rows.map(r=>r.map(c=>String(c==null?'':c)));if(a.type==='audio'){a.author=a.author||'أنا';a.time=a.time||Date.now();a.dur=+a.dur||0;a.color=a.color||'#2563eb'}return a}
 async function load(bytes,name,o={}){
- commitEditor();
+ commitEditor();posNow();POS.on=false;
  S.sample=!!o.sample;if(CMP.on||$('cmpp'))cmpClose();askClose();tocClose();S.bm=[];TOC.gen=null;TOC.orig=null;TOC.origP=null;FORM.v={};FORM.F=[];FORM.sig2='';FORM.bar=true;FORM.flat=false;FORM.seen=false;S.key=S.sample?'sample':(o.key||fp(bytes,name));
  let anns=o.seed,pm=null;S.wm=null;S.wmo=false;S.wmOrigMem=null;S.wmUndo=[];S.wmA=null;S.wmSel=null;if(S.wmPick){S.wmPick=false;document.body.classList.remove('wmpick');$('wmb').setAttribute('aria-pressed',false);wmBar()}
  if(!anns&&!S.sample){const sv=await idbGet('ann:'+S.key);if(Array.isArray(sv))anns=sv;else if(sv&&Array.isArray(sv.anns)){anns=sv.anns;pm=sv.pm;S.wm=sv.wm||null;S.wmo=!!sv.wmo;FORM.v=sv.form&&typeof sv.form==='object'?sv.form:{};FORM.flat=!!sv.fflat;S.bm=Array.isArray(sv.bm)?sv.bm.filter(b=>b&&b.n):[];TOC.gen=Array.isArray(sv.tocg)?sv.tocg:null}
@@ -987,7 +987,7 @@ async function load(bytes,name,o={}){
  await computeDims();
  S.anns=S.anns.filter(a=>a.page<S.dims.length);stOnLoad(!!o.quiet);
  S.strip=false;
- buildThumbs();fit();renderList();
+ S.cur=0;POS.on=false;const ps=S.sample?null:await posGet(S.key);if(ps&&ps.z){S.zoom=ps.z;S.cur=0;build()}else fit();buildThumbs();renderList();posRestore(ps);
  if(!S.sample){const k=S.key;setTimeout(()=>ensureText(0).then(t=>{if(S.key===k&&!t.length&&S.pm.length&&!S.pm[0].blank)toast('يبدو أن هذا الملف ممسوح ضوئياً · لتحويله إلى نص قابل للبحث والتظليل والقراءة: ⋯ ← التعرف على النص')}).catch(()=>{}),1800)}
  if(!S.sample){const k=S.key;readNative().then(nat=>{if(S.key!==k)return;S.strip=nat.found;if(anns===undefined&&nat.notes.length&&!S.anns.length){S.anns=nat.notes;redrawAll();renderList();toast(`استُوردت ${nat.notes.length} تعليقات موجودة في الملف مع ردودها`)}}).catch(()=>{})}
 }
@@ -1456,7 +1456,18 @@ function track(){
   const t=$('thumbs').children[cur];if(t&&S.thumbs)t.scrollIntoView({block:'nearest',inline:'nearest'});if($('tocp'))tocCur()}
  $('pg').textContent=S.pages.length?`${S.cur+1} من ${S.pages.length}`:'–';
 }
-let trq=0;$('viewer').addEventListener('scroll',()=>{if(!trq)trq=requestAnimationFrame(()=>{trq=0;track()})},{passive:true});
+let trq=0;$('viewer').addEventListener('scroll',()=>{if(!trq)trq=requestAnimationFrame(()=>{trq=0;track()});posLater()},{passive:true});
+const POS={on:false,t:0};
+async function posGet(k){try{const v=await idbGet('pos:'+k);if(v&&v.i>=0&&isFinite(v.f))return{...v,z:v.z>=.3&&v.z<=4&&!v.fit?v.z:0}}catch(e){}return null}
+function posNow(){if(!POS.on||S.sample||!S.key||!S.pages.length)return;clearTimeout(POS.t);POS.t=0;const v=$('viewer'),i=Math.min(S.cur,S.pages.length-1),el=S.pages[i].el;
+ const f=Math.max(0,Math.min(1,(v.scrollTop-el.offsetTop)/Math.max(1,el.offsetHeight))),fz=$('viewer').clientWidth-(innerWidth<820?16:48)-44,pw=Math.max(...S.dims.map(d=>d[0]));
+ idbSet('pos:'+S.key,{i,f,n:S.dims.length,z:S.zoom,fit:Math.abs(S.zoom-Math.max(.3,Math.min(1.6,fz/pw)))<.005,t:Date.now()}).catch(()=>{})}
+function posLater(){if(!POS.on)return;clearTimeout(POS.t);POS.t=setTimeout(posNow,600)}
+function posRestore(ps){const k=S.key;const go=()=>{if(S.key!==k)return;
+ if(ps&&S.pages.length&&(ps.i>0||ps.f>.03)){const i=Math.min(ps.i,S.pages.length-1),el=S.pages[i].el;$('viewer').scrollTop=el.offsetTop+(i===ps.i?ps.f:0)*el.offsetHeight;track();
+  const pre=toastEl&&document.body.contains(toastEl)?toastEl.textContent+' · ':'';toast(pre+`تابعت من حيث توقفت: صفحة ${i+1} من ${S.pages.length}`)}
+ POS.on=true};requestAnimationFrame(()=>requestAnimationFrame(go))}
+addEventListener('pagehide',posNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)posNow()});
 
 /* ---------- drawing ---------- */
 const IMG={};
