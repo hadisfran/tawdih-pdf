@@ -193,6 +193,23 @@ header{gap:6px;padding-bottom:6px}
 .wmpick .page .ann{cursor:crosshair!important}
 #wmbar{position:fixed;left:50%;transform:translateX(-50%);width:max-content;z-index:30;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;max-width:calc(100vw - 32px);background:#1f2937;color:#fff;border-radius:12px;padding:6px 8px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:13px}
 #wmbar span{padding:0 6px}
+#mmed{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:10px}
+#mmed .win{background:var(--bar);color:var(--ink);border-radius:14px;width:min(1240px,100%);height:min(900px,100%);display:grid;grid-template-rows:auto auto 1fr auto;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#mmed h3{margin:0;padding:10px 14px 0;font-size:17px}
+.mmtb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line)}
+.mmtb button,.mmtb select{height:36px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:8px;padding:0 10px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.mmtb button:disabled{opacity:.4;cursor:default}
+.mmtb .mmt{flex:1 1 180px;width:auto;min-width:140px;height:38px;font-size:16px;border-radius:8px;background:var(--soft)}
+.mmtb .sw{width:26px;height:26px;border-radius:50%;padding:0;border:2px solid var(--bar);box-shadow:0 0 0 1px var(--line)}
+.mmtb .sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.mmtb .sp{flex:1}
+.mmcv{overflow:auto;background:#f6f7f9;position:relative;touch-action:pan-x pan-y}
+.mmcv canvas{display:block;margin:auto;cursor:pointer}
+.mmft{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid var(--line)}
+.mmft small{color:var(--mute);flex:1 1 200px}
+.mmtxt{width:100%;min-height:220px;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:16px;background:var(--soft);color:var(--ink)}
+#mmbar{position:fixed;left:50%;transform:translateX(-50%);z-index:31;display:flex;gap:6px;align-items:center;background:var(--bar);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:5px 6px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-width:calc(100vw - 32px)}
+#mmbar button{height:34px;border:0;border-radius:8px;background:var(--soft);color:var(--ink);font:inherit;font-size:14px;padding:0 12px;cursor:pointer}
 #tfbar{position:fixed;left:50%;transform:translateX(-50%);width:max-content;z-index:31;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;max-width:calc(100vw - 32px);background:var(--bar);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:5px 6px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:14px}
 #tfbar select{height:34px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);font-size:16px;padding:0 6px;max-width:150px}
 #tfbar input{width:52px;height:34px;flex:none;text-align:center;font-size:15px;padding:0 2px;border-radius:8px;background:var(--soft)}
@@ -296,6 +313,7 @@ const TOOLS=[
  ['mark','تصحيح: انقر على السؤال لوضع ✓ · انقر على العلامة لتبديلها ✓ ✗ ½ · انقر على الأداة مرة أخرى للدرجة والعبارات الجاهزة','M',3,ic('<path d="m3.5 12.5 4.5 4.5 9-10"/><path d="M15 15l5 5m0-5-5 5"/>')],
  ['stamp','ختم','S',3,ic('<path d="M9 4h6l-1 6h4a2 2 0 0 1 2 2v3H4v-3a2 2 0 0 1 2-2h4z"/><path d="M5 19h14"/>')],
  ['sign','توقيع','G',3,ic('<path d="M3 17c3-1 4-9 6-9s-1 9 2 9 3-5 5-5 1 4 3 4h2"/><path d="M3 21h18"/>')],
+ ['mindmap','خريطة ذهنية: اكتب فكرة رئيسية وفروعها، فتُرتَّب وتُلوَّن تلقائياً ثم تُدرج في الصفحة · حدّد خريطة ثم انقر هنا لتعديلها','K',3,ic('<circle cx="12" cy="12" r="3"/><circle cx="4" cy="5" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="19" r="2"/><path d="M9.6 10.4 5.5 6.5m8.9 3.9 4.1-3.9m-8.9 7.1-4.1 3.9m8.9-3.9 4.1 3.9"/>')],
  ['image','إدراج صورة','I',3,ic('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-9 8"/>')],
  ['eraser','ممحاة · انقر عليها مرة أخرى للاختيار بين مسح جزء من الخط أو العلامة كاملة','E',4,ic('<path d="m7 20-4-4 10-10 7 7-7 7z"/><path d="M7 20h13M9 10l7 7"/>')]
 ];
@@ -407,6 +425,7 @@ $('penonly').onclick=e=>penMenu(e.currentTarget);
 $('tgl').onclick=()=>{S.thumbs=!S.thumbs;ls.set('pdfann-thumbs',S.thumbs?'1':'0');syncBar();if(S.thumbs)pump()};
 function setTool(t,btn){
  commitEditor();closePop();
+ if(t==='mindmap'){const a=selAnn();mmOpen(a&&a.mm?a:null);return}
  if(t==='stamp'){stampMenu(btn||document.querySelector('[data-t=stamp]'))}
  if(t==='sign'){S.tool='sign';syncBar();sigModal();return}
  if(t==='image'){$('ifile').click();return}
@@ -435,6 +454,95 @@ const EMODES={part:['ممحاة جزئية','تمسح جزء الخط الذي �
 function eraserMenu(btn){pop(btn,Object.entries(EMODES).map(([k,[l,d]])=>({html:`<span class="opt"><b>${S.emode===k?'✓ ':''}${l}</b><small>${d}</small></span>`,fn:()=>{S.emode=k;ls.set('pdfann-erase',k);S.tool='eraser';syncBar();toast(l)}})))}
 S.pts=+ls.get('pdfann-pts')||1;
 const CYC={ok:'no',no:'half',half:'ok'};
+/* ---------- mind map ---------- */
+const MMC=['#e11d48','#2563eb','#16a34a','#d97706','#7c3aed','#0891b2','#db2777','#65a30d'];
+const mmNew=()=>({v:1,lay:'two',root:{t:'الفكرة الرئيسية',k:[{t:'الفرع الأول',k:[]},{t:'الفرع الثاني',k:[]},{t:'الفرع الثالث',k:[]},{t:'الفرع الرابع',k:[]}]}});
+function mmWrap(t,font,max){MC.font=font;const out=[];String(t||'').split('\n').forEach(par=>{let line='';par.split(/\s+/).filter(Boolean).forEach(w=>{const q=line?line+' '+w:w;if(line&&MC.measureText(q).width>max){out.push(line);line=w}else line=q});out.push(line)});return out.length?out:['']}
+function mmLayout(m){
+ const N=[],E=[],VG=12,HG=46;
+ const meas=(n,d)=>{const fs=d===0?21:d===1?16:14,f=`${d<2?700:500} ${fs}px ${FONT}`,lines=mmWrap(n.t||' ',f,d===0?210:175);MC.font=f;const tw=Math.max(24,...lines.map(l=>MC.measureText(l).width));const px=d===0?22:d===1?15:11,py=d===0?14:d===1?9:6;return{fs,f,lines,w:tw+px*2,h:lines.length*fs*1.4+py*2}};
+ const size=(n,d)=>{n.k=n.k||[];const s=meas(n,d);n._m=s;let ch=0;n.k.forEach(c=>{ch+=size(c,d+1)+VG});ch=ch?ch-VG:0;n._sh=Math.max(s.h,ch);return n._sh};
+ const r=m.root;size(r,0);const ks=r.k;let Rt=[],Lt=[];
+ if(m.lay==='right')Rt=ks.slice();else if(m.lay==='left')Lt=ks.slice();else{const tot=ks.reduce((a,c)=>a+c._sh,0);let acc=0;ks.forEach(c=>{if(!Rt.length||acc+c._sh/2<=tot/2)Rt.push(c);else Lt.push(c);acc+=c._sh})}
+ const rm=r._m,root={n:r,x:-rm.w/2,y:-rm.h/2,w:rm.w,h:rm.h,d:0,c:r.c||'#1f2937',side:0,lines:rm.lines,f:rm.f,fs:rm.fs};N.push(root);
+ const stack=(list,par,side,colOf,d)=>{if(!list.length)return;const H=list.reduce((a,c)=>a+c._sh,0)+VG*(list.length-1);let y=par.y+par.h/2-H/2;
+  list.forEach(c=>{const q=c._m,col=colOf(c),me={n:c,x:side>0?par.x+par.w+HG:par.x-HG-q.w,y:y+c._sh/2-q.h/2,w:q.w,h:q.h,d,c:col,side,lines:q.lines,f:q.f,fs:q.fs};N.push(me);E.push([par,me]);stack(c.k,me,side,k=>k.c||col,d+1);y+=c._sh+VG})};
+ const top=c=>c.c||MMC[ks.indexOf(c)%MMC.length];stack(Rt,root,1,top,1);stack(Lt,root,-1,top,1);
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;N.forEach(b=>{x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.w);y1=Math.max(y1,b.y+b.h)});
+ return{N,E,bb:[x0,y0,x1,y1]}}
+function mmDraw(ctx,L,sel){
+ L.E.forEach(([a,b])=>{const ax=a.d===0?a.x+a.w/2+(b.side>0?a.w*.32:-a.w*.32):b.side>0?a.x+a.w:a.x,ay=a.y+a.h/2,bx=b.side>0?b.x:b.x+b.w,by=b.y+b.h/2,mx=(ax+bx)/2;
+  ctx.strokeStyle=b.c;ctx.lineWidth=b.d===1?4.5:b.d===2?2.6:1.7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(ax,ay);ctx.bezierCurveTo(mx,ay,mx,by,bx,by);ctx.stroke()});
+ L.N.forEach(b=>{const r=b.d===0?Math.min(b.h/2,20):b.d===1?10:8;ctx.save();
+  if(b.d<2){ctx.fillStyle=b.c;rr(ctx,b.x,b.y,b.w,b.h,r);ctx.fill()}
+  else{rr(ctx,b.x,b.y,b.w,b.h,r);ctx.fillStyle='#fff';ctx.fill();ctx.globalAlpha=.13;ctx.fillStyle=b.c;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=b.c;ctx.lineWidth=1.6;ctx.stroke()}
+  ctx.fillStyle=b.d<2?'#fff':'#1f2937';ctx.font=b.f;ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';
+  const lh=b.fs*1.4,y0=b.y+b.h/2-(b.lines.length-1)*lh/2;b.lines.forEach((l,i)=>ctx.fillText(l,b.x+b.w/2,y0+i*lh+1));
+  if(sel&&b.n===sel){ctx.setLineDash([5,4]);ctx.strokeStyle='#111';ctx.lineWidth=2;rr(ctx,b.x-5,b.y-5,b.w+10,b.h+10,r+4);ctx.stroke()}
+  ctx.restore()})}
+function mmRender(m,k){const L=mmLayout(m),pad=18,[x0,y0,x1,y1]=L.bb,w=x1-x0+pad*2,h=y1-y0+pad*2;k=Math.min(k,4200/Math.max(w,h));
+ const c=document.createElement('canvas');c.width=Math.ceil(w*k);c.height=Math.ceil(h*k);const x=c.getContext('2d');x.scale(k,k);x.translate(pad-x0,pad-y0);mmDraw(x,L,null);
+ const src=c.toDataURL('image/png');freeCanvas(c);return{src,w,h}}
+const mmClean=m=>JSON.parse(JSON.stringify(m,(k,v)=>k[0]==='_'?undefined:v));
+function mmParent(n,t){for(const c of n.k||[]){if(c===t)return n;const p=mmParent(c,t);if(p)return p}return null}
+function mmParse(txt){const lines=txt.split('\n').map(l=>l.replace(/\s+$/,'')).filter(l=>l.trim());if(!lines.length)return null;
+ const ind=l=>{const m=l.match(/^[\s\t]*/)[0].replace(/\t/g,'    ').length;const d=(l.trim().match(/^[-*•–]+/)||[''])[0].length;return m+d*2};
+ const items=lines.map(l=>({d:ind(l),t:l.trim().replace(/^[-*•–]+\s*/,'').replace(/^\d+[\.\-\)]\s*/,'')}));
+ const root={t:items[0].t,k:[]},st=[{d:-1,n:root}];
+ items.slice(1).forEach(it=>{const n={t:it.t,k:[]};while(st.length>1&&st[st.length-1].d>=it.d)st.pop();st[st.length-1].n.k.push(n);st.push({d:it.d,n})});return{v:1,lay:'two',root}}
+function mmOutline(n,d=0){return'  '.repeat(d)+(d?'- ':'')+(n.t||'').replace(/\n/g,' ')+'\n'+(n.k||[]).map(c=>mmOutline(c,d+1)).join('')}
+function mmOpen(ann){if(!S.pdf&&!S.pm.length){toast('افتح ملف PDF أولاً');return}commitEditor();closePop();
+ let m=ann?JSON.parse(JSON.stringify(ann.mm)):mmNew(),sel=m.root,L=null,K=1,hist=[];
+ const el=document.createElement('div');el.id='mmed';
+ el.innerHTML=`<div class="win" role="dialog" aria-modal="true" aria-label="خريطة ذهنية"><h3>${ann?'تعديل الخريطة الذهنية':'خريطة ذهنية جديدة'}</h3>
+  <div class="mmtb"><input class="mmt" aria-label="نص الفكرة" placeholder="اكتب نص الفكرة المحددة"><button data-m="child" title="إضافة فرع تحت المحدد (Tab)">＋ فرع</button><button data-m="sib" title="إضافة فكرة بجانبها (Enter)">＋ فكرة مجاورة</button><button data-m="up" title="نقل لأعلى">▲</button><button data-m="dn" title="نقل لأسفل">▼</button><button data-m="del" title="حذف الفكرة وفروعها">🗑 حذف</button>
+   <span class="sp"></span>${MMC.map(c=>`<button class="sw" data-c="${c}" style="background:${c}" aria-label="لون الفرع ${c}"></button>`).join('')}<button data-c="" title="لون تلقائي">تلقائي</button>
+   <select data-m="lay" aria-label="شكل الخريطة"><option value="two">الفروع على الجانبين</option><option value="left">الفروع إلى اليسار</option><option value="right">الفروع إلى اليمين</option></select><button data-m="text">📝 من نص</button><button data-m="undo" title="تراجع (Ctrl+Z)">↶</button></div>
+  <div class="mmcv"><canvas></canvas></div>
+  <div class="mmft"><small>انقر على أي فكرة لتحديدها واكتب نصها في الأعلى · Tab فرع جديد · Enter فكرة مجاورة</small><button class="btn" data-m="cancel">إلغاء</button>${ann?'<button class="btn primary" data-m="save">حفظ التعديلات</button>':'<button class="btn" data-m="page">إدراج في صفحة جديدة</button><button class="btn primary" data-m="ins">إدراج في هذه الصفحة</button>'}</div></div>`;
+ document.body.appendChild(el);
+ const cv=el.querySelector('canvas'),box=el.querySelector('.mmcv'),inp=el.querySelector('.mmt'),lay=el.querySelector('[data-m=lay]');lay.value=m.lay||'two';
+ const push=()=>{hist.push(JSON.stringify(mmClean(m)));if(hist.length>80)hist.shift()};
+ const path=n=>{const out=[];let c=m.root;const f=(x,p)=>{if(x===n)return true;for(let i=0;i<(x.k||[]).length;i++){p.push(i);if(f(x.k[i],p))return true;p.pop()}return false};f(c,out);return out};
+ const byPath=p=>p.reduce((n,i)=>n&&n.k&&n.k[i],m.root);
+ const render=()=>{L=mmLayout(m);const pad=26,[x0,y0,x1,y1]=L.bb,w=x1-x0+pad*2,h=y1-y0+pad*2,bw=box.clientWidth-8,bh=box.clientHeight-8;
+  K=Math.max(coarse?.7:.45,Math.min(1.5,bw/w,bh/h));const r=dpr();cv.width=Math.ceil(w*K*r);cv.height=Math.ceil(h*K*r);cv.style.width=w*K+'px';cv.style.height=h*K+'px';cv.style.marginTop=Math.max(0,(bh-h*K)/2)+'px';
+  const x=cv.getContext('2d');x.setTransform(K*r,0,0,K*r,0,0);x.translate(pad-x0,pad-y0);cv._o=[pad-x0,pad-y0];mmDraw(x,L,sel);
+  if(document.activeElement!==inp)inp.value=sel.t||'';const isRoot=sel===m.root,par=isRoot?null:mmParent(m.root,sel);
+  el.querySelector('[data-m=del]').disabled=isRoot;el.querySelector('[data-m=up]').disabled=isRoot||par.k[0]===sel;el.querySelector('[data-m=dn]').disabled=isRoot||par.k[par.k.length-1]===sel;el.querySelector('[data-m=undo]').disabled=!hist.length;
+  el.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===sel.c))};
+ const focusText=(all)=>{inp.value=sel.t||'';inp.focus();if(all)inp.select()};
+ const add=(kind)=>{push();const n={t:'',k:[]};if(kind==='child'||sel===m.root){sel.k.push(n)}else{const p=mmParent(m.root,sel);p.k.splice(p.k.indexOf(sel)+1,0,n)}sel=n;render();focusText(true)};
+ const act=k=>{
+  if(k==='child'||k==='sib')return add(k);
+  if(k==='del'){if(sel===m.root)return;push();const p=mmParent(m.root,sel);const i=p.k.indexOf(sel);p.k.splice(i,1);sel=p.k[Math.min(i,p.k.length-1)]||p;render();return}
+  if(k==='up'||k==='dn'){const p=mmParent(m.root,sel);if(!p)return;const i=p.k.indexOf(sel),j=i+(k==='up'?-1:1);if(j<0||j>=p.k.length)return;push();[p.k[i],p.k[j]]=[p.k[j],p.k[i]];render();return}
+  if(k==='undo'){if(!hist.length)return;const pth=path(sel);m=JSON.parse(hist.pop());lay.value=m.lay||'two';sel=byPath(pth)||m.root;inp.value=sel.t||'';render();return}
+  if(k==='text'){const t=modal(`<h3>الخريطة من نص</h3><p>اكتب كل فكرة في سطر. السطر الأول هو الفكرة الرئيسية، وأزِح الفروع بمسافتين أو ابدأها بشرطة (-)؛ كل إزاحة إضافية فرع أعمق.</p><textarea class="mmtxt" dir="rtl"></textarea><div class="row"><span class="sp"></span><button class="btn" data-a="cancel">إلغاء</button><button class="btn primary" data-a="ok">إنشاء الخريطة</button></div>`);
+   const ta=t.querySelector('textarea');ta.value=mmOutline(m.root);t.style.zIndex=70;setTimeout(()=>ta.focus(),30);
+   ta.onkeydown=e=>{e.stopPropagation();if(e.key==='Tab'){e.preventDefault();const a=ta.selectionStart,b=ta.selectionEnd;ta.setRangeText('  ',a,b,'end')}};
+   t.onclick=e=>{const a=e.target.dataset.a;if(a==='cancel')t.remove();if(a==='ok'){const nm=mmParse(ta.value);if(!nm){toast('اكتب فكرة واحدة على الأقل');return}push();nm.lay=m.lay;m=nm;sel=m.root;t.remove();render()}};return}
+  if(k==='cancel'){close();return}
+  if(k==='ins'||k==='page'||k==='save')finish(k)};
+ const close=()=>{el.remove();removeEventListener('resize',render)};
+ const finish=k=>{if(!(m.root.t||'').trim()){toast('اكتب الفكرة الرئيسية أولاً');return}const data=mmClean(m),r=mmRender(m,2.4);
+  if(k==='save'){const old=ann.w/(ann.mmw||ann.w);snap();ann.mm=data;ann.src=r.src;ann.mmw=r.w;ann.w=r.w*old;ann.h=r.h*old;close();redraw(ann.page);toast('حُفظت الخريطة الذهنية');return}
+  let i=S.cur;const a={id:uid(),type:'img',src:r.src,mm:data,mmw:r.w};
+  if(k==='page'){const land=r.w>r.h*1.15,[pw,ph]=S.dims[i]||[595,842],A=Math.min(pw,ph),B=Math.max(pw,ph),W=land?B:A,H=land?A:B;snap();S.pm.splice(i+1,0,{blank:true,w:Math.round(W),h:Math.round(H),rot:0});remapPages(q=>q>i?q+1:q);i=i+1;S.cur=i;
+   const f=Math.min(W*.92/r.w,H*.92/r.h,2);Object.assign(a,{page:i,w:r.w*f,h:r.h*f,x:(W-r.w*f)/2,y:(H-r.h*f)/2});S.anns.push(a);S.sel=a.id;S.tool='select';close();relayout().then(()=>{const p=S.pages[i];if(p)p.el.scrollIntoView({block:'start'})});syncBar();toast(`أُدرجت الخريطة في صفحة جديدة بعد الصفحة ${i}`);return}
+  const[W,H]=S.dims[i],f=Math.min(1,W*.9/r.w,H*.85/r.h);Object.assign(a,{page:i,w:r.w*f,h:r.h*f,x:(W-r.w*f)/2,y:(H-r.h*f)/2});snap();S.anns.push(a);S.sel=a.id;S.tool='select';close();redraw(i);syncBar();toast('أُدرجت الخريطة · اسحبها لنقلها ومن الزاوية لتكبيرها · انقر عليها مرتين لتعديلها')};
+ cv.onclick=e=>{const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)/K-cv._o[0],y=(e.clientY-b.top)/K-cv._o[1];const n=L.N.slice().reverse().find(q=>x>=q.x-4&&x<=q.x+q.w+4&&y>=q.y-4&&y<=q.y+q.h+4);if(n){sel=n.n;render();if(!coarse)focusText(true)}};
+ cv.ondblclick=()=>focusText(true);
+ let typing=false;inp.oninput=()=>{if(!typing){push();typing=true}sel.t=inp.value;render()};inp.onblur=()=>{typing=false};
+ inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Tab'){e.preventDefault();typing=false;add('child')}else if(e.key==='Enter'){e.preventDefault();typing=false;add('sib')}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();typing=false;act('undo')}};
+ el.addEventListener('keydown',e=>{if(e.target===inp||e.target.tagName==='TEXTAREA')return;e.stopPropagation();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();act('undo')}else if(e.key==='Tab'){e.preventDefault();add('child')}else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();add('sib')}else if(e.key==='Delete'){act('del')}});
+ el.querySelector('.win').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c!==undefined){push();if(b.dataset.c)sel.c=b.dataset.c;else delete sel.c;render();return}if(b.dataset.m)act(b.dataset.m)};
+ lay.onchange=()=>{push();m.lay=lay.value;render()};
+ addEventListener('resize',render);requestAnimationFrame(()=>{render();if(!ann&&!coarse)focusText(true)})}
+function mmSync(){const a=selAnn(),on=a&&a.type==='img'&&a.mm&&!S.multi.size;let b=$('mmbar');if(!on){if(b)b.hidden=true;return}
+ if(!b){b=document.createElement('div');b.id='mmbar';b.innerHTML='<button>✏️ تعديل الخريطة الذهنية</button>';b.onclick=()=>{const a=selAnn();if(a&&a.mm)mmOpen(a)};document.body.appendChild(b)}
+ b.hidden=false;b.style.top=($('viewer').getBoundingClientRect().top+10)+'px'}
+
 /* ---------- text format bar ---------- */
 S.tf=(()=>{try{const v=JSON.parse(ls.get('pdfann-tf')||'{}');return v&&typeof v==='object'?v:{}}catch(e){return{}}})();
 function edStyle(ta,a){const z=S.zoom;ta.style.fontSize=a.fs*z+'px';ta.style.color=a.color;ta.style.fontFamily=`"${fam(a)[0]}",sans-serif`;ta.style.fontWeight=a.fw?700:500;ta.style.lineHeight=LH(a);ta.style.textDecoration=a.ul?'underline':'none';ta.style.textAlign=a.al==='c'?'center':a.al==='l'?'left':a.al==='r'?'right':'start'}
@@ -1185,7 +1293,7 @@ function redraw(i,fast){
   [b,d].forEach(el=>{el.onmouseenter=()=>lead(a.id,true);el.onmouseleave=()=>lead(a.id,false)});
   b.onpointerdown=e=>pinDown(e,a,p,null);d.onpointerdown=e=>pinDown(e,a,p,{d,ln,gx,py});
   p.pins.append(d,b)});
- mkSync(i);tfSync();updSum();changed();
+ mkSync(i);tfSync();mmSync();updSum();changed();
 }
 function frame(p){if(p.raf)return;p.raf=requestAnimationFrame(()=>{p.raf=0;redraw(p.i,true)})}
 function redrawAll(){S.pages.forEach(p=>redraw(p.i))}
@@ -1236,6 +1344,7 @@ function bind(p){
   else if(t==='sign'||t==='place'){if(!S.placing){sigModal();return}const{src,w,h}=S.placing;place({id:uid(),type:'img',page:p.i,src,x:x-w/2,y:y-h/2,w,h},p)}
   if(drag){p.drag=drag;S.drawing=true}
  });
+ p.ac.addEventListener('dblclick',e=>{if(S.tool!=='select')return;const a=selAnn();if(a&&a.mm&&a.page===p.i)mmOpen(a)});
  p.ac.addEventListener('pointermove',e=>{
   const d=p.drag;if(!d){if(e.pointerType==='pen'&&!e.buttons)showTip(p,pos(e));return}let[x,y]=pos(e);
   if(d.mode==='live'){if(d.shaped)return;const L=S.live;if(L.type==='pen'||L.type==='hl'){if(Math.hypot(x-d.hx,y-d.hy)>4/S.zoom){d.hx=x;d.hy=y;armHold(p,d)}const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];(evs.length?evs:[e]).forEach(ce=>{const[cx,cy]=pos(ce),q=L.pts[L.pts.length-1];if(Math.hypot(q[0]-cx,q[1]-cy)>.8/S.zoom)L.pts.push(pt(ce,cx,cy,L.type))})}
