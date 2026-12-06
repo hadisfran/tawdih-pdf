@@ -155,6 +155,7 @@ aside{background:var(--bar);border-inline-start:1px solid var(--line);display:fl
 .pop button:hover{background:var(--soft)}
 .pop .stp{border:2px solid currentColor;border-radius:5px;padding:0 8px;font-weight:700;font-size:14px}
 .pop hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.lib{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:4px;margin-bottom:6px}.lib.on{border-color:var(--acc,#2563eb)}.lib .lo{flex:1;min-width:0;text-align:start;background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:6px 8px;display:grid;gap:2px;border-radius:8px}.lib .lo:hover{background:var(--soft)}.lib .lo b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lib .lo small{color:var(--mute);font-size:12px}.libl{max-height:52vh;overflow:auto;margin:8px 0}.lib [data-d]{flex:none;min-width:40px}
 .pop .lbl{font-size:12px;color:var(--mute);padding:4px 10px 2px;white-space:nowrap}
 .pop button:disabled{opacity:.4;cursor:default;background:none}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:30;padding:16px}
@@ -465,7 +466,7 @@ header{gap:6px;padding-bottom:6px}
     <input type="file" id="jfile" accept="application/json,.json" hidden>
     <input type="file" id="ifile" accept="image/*" hidden>
     <input type="file" id="mfile" accept="application/pdf,.pdf" hidden>
-    <button class="btn" id="open"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>فتح ملف</button>
+    <button class="btn" id="open" aria-haspopup="menu" title="فتح وحفظ وإدراج الملفات"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>ملف <span aria-hidden="true" style="font-size:11px;opacity:.7">▾</span></button>
     <button class="btn primary" id="save"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>حفظ PDF</button>
     <button class="btn icon" id="more" aria-label="المزيد" title="المزيد"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
   </div>
@@ -677,7 +678,7 @@ function pop(anchor,items){
  document.body.appendChild(d);const r=anchor.getBoundingClientRect();
  const w=d.offsetWidth;d.style.top=Math.min(r.bottom+6,innerHeight-d.offsetHeight-8)+'px';d.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+'px';popEl=d;
 }
-addEventListener('pointerdown',e=>{if(popEl&&!popEl.contains(e.target)&&!e.target.closest('#more,#penonly,#pgm,#wmb,#gchip,[data-t=stamp],[data-t=eraser],[data-t=mark],[data-t=fill],[data-t=shape]'))closePop()},true);
+addEventListener('pointerdown',e=>{if(popEl&&!popEl.contains(e.target)&&!e.target.closest('#open,#more,#penonly,#pgm,#wmb,#gchip,[data-t=stamp],[data-t=eraser],[data-t=mark],[data-t=fill],[data-t=shape]'))closePop()},true);
 const EMODES={part:['ممحاة جزئية','تمسح جزء الخط الذي تمر عليه فقط'],whole:['ممحاة كاملة','تحذف العلامة كلها بلمسة']};
 function eraserMenu(btn){pop(btn,Object.entries(EMODES).map(([k,[l,d]])=>({html:`<span class="opt"><b>${S.emode===k?'✓ ':''}${l}</b><small>${d}</small></span>`,fn:()=>{S.emode=k;ls.set('pdfann-erase',k);S.tool='eraser';syncBar();toast(l)}})))}
 S.pts=+ls.get('pdfann-pts')||1;
@@ -968,7 +969,7 @@ $('clear').onclick=()=>{if(S.multi.size){delMulti();return}if(S.sel){const a=sel
 /* ---------- loading ---------- */
 function normalize(a){if(a.type==='note'){a.status=a.status||'open';a.replies=Array.isArray(a.replies)?a.replies:[];a.author=a.author||'أنا';a.time=a.time||Date.now()}if(a.type==='text')measure(a);if(a.type==='table')a.rows=a.rows.map(r=>r.map(c=>String(c==null?'':c)));if(a.type==='audio'){a.author=a.author||'أنا';a.time=a.time||Date.now();a.dur=+a.dur||0;a.color=a.color||'#2563eb'}return a}
 async function load(bytes,name,o={}){
- commitEditor();posNow();POS.on=false;
+ commitEditor();posNow();POS.on=false;S.fh=o.fh||null;
  S.sample=!!o.sample;if(CMP.on||$('cmpp'))cmpClose();askClose();tocClose();S.bm=[];TOC.gen=null;TOC.orig=null;TOC.origP=null;FORM.v={};FORM.F=[];FORM.sig2='';FORM.bar=true;FORM.flat=false;FORM.seen=false;S.key=S.sample?'sample':(o.key||fp(bytes,name));
  let anns=o.seed,pm=null;S.wm=null;S.wmo=false;S.wmOrigMem=null;S.wmUndo=[];S.wmA=null;S.wmSel=null;if(S.wmPick){S.wmPick=false;document.body.classList.remove('wmpick');$('wmb').setAttribute('aria-pressed',false);wmBar()}
  if(!anns&&!S.sample){const sv=await idbGet('ann:'+S.key);if(Array.isArray(sv))anns=sv;else if(sv&&Array.isArray(sv.anns)){anns=sv.anns;pm=sv.pm;S.wm=sv.wm||null;S.wmo=!!sv.wmo;FORM.v=sv.form&&typeof sv.form==='object'?sv.form:{};FORM.flat=!!sv.fflat;S.bm=Array.isArray(sv.bm)?sv.bm.filter(b=>b&&b.n):[];TOC.gen=Array.isArray(sv.tocg)?sv.tocg:null}
@@ -1408,15 +1409,15 @@ async function thumbBase(i){
  try{await page.render({canvasContext:o.getContext('2d'),viewport:vpOf(page,i,o.width/S.dims[i][0])}).promise}catch(e){freeCanvas(o);return}
  const im=new Image();im.onload=()=>drawThumb(i);im.src=o.toDataURL('image/jpeg',.75);freeCanvas(o);S.tb[i]=im;
 }
-$('open').onclick=()=>$('file').click();
+$('open').onclick=e=>fileMenu(e.currentTarget);
 $('file').onchange=e=>{const f=e.target.files[0];if(f)openFile(f);e.target.value=''};
 $('jfile').onchange=e=>{const f=e.target.files[0];if(f)importJSON(f);e.target.value=''};
 $('ifile').onchange=e=>{const f=e.target.files[0];if(f)pickImage(f);e.target.value=''};
-async function openFile(f){
+async function openFile(f,o={}){
  if(/\.json$/i.test(f.name)||f.type==='application/json'){importJSON(f);return}
  if(/^image\//.test(f.type)){pickImage(f);return}
  if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name)){toast('الرجاء اختيار ملف PDF');return}
- $('hint').hidden=true;load(new Uint8Array(await f.arrayBuffer()),f.name)}
+ $('hint').hidden=true;load(new Uint8Array(await f.arrayBuffer()),f.name,{fh:o.fh})}
 let dropEl=null;
 addEventListener('dragover',e=>{e.preventDefault();if(!dropEl){dropEl=document.createElement('div');dropEl.className='drop';dropEl.textContent='أفلت الملف هنا';document.body.appendChild(dropEl)}});
 addEventListener('dragleave',e=>{if(!e.relatedTarget&&dropEl){dropEl.remove();dropEl=null}});
@@ -2787,7 +2788,7 @@ async function save(){
   if(document.fonts)await Promise.all([...new Set(S.anns.filter(a=>a.type==='text').map(fontOf))].map(f=>document.fonts.load(f,'أب').catch(()=>{})));
   await Promise.all(S.anns.filter(a=>a.type==='img').map(a=>new Promise(r=>{const i=getImg(a.src);if(i.complete&&i.naturalWidth)r();else{i.addEventListener('load',r);i.addEventListener('error',r)}})));
   const srcs=await Promise.all(S.srcs.map(x=>PDFDocument.load(x.bytes,{ignoreEncryption:true})));
-  const only=S.only;S.only=null;const outName=S.outName;S.outName=null;const outRef={},outTo={};
+  const only=S.only;S.only=null;const outName=S.outName;S.outName=null;const sink=S.sink;S.sink=null;const outRef={},outTo={};
   const ident=!only&&S.pm.length===srcs[0].getPageCount()&&S.pm.every((e,k)=>!e.blank&&e.d===0&&e.n===k+1&&!e.rot);
   const doc=ident?srcs[0]:await PDFDocument.create();
   for(let i=0;i<S.pm.length;i++){
@@ -2831,12 +2832,79 @@ async function save(){
   const lv=S.cmp;S.cmp=null;let st=null;if(lv)st=await shrinkDoc(doc,lv,(k,n)=>{btn.textContent=`جارٍ الضغط… ${k}/${n}`});
   btn.textContent='جارٍ الحفظ…';await new Promise(r=>setTimeout(r));
   const out=await doc.save(FORM.touch?{updateFieldAppearances:false}:undefined);
-  await saveFile(outName||base()+(lv?'-compressed':only?'-pages':'-annotated')+'.pdf',new Blob([out],{type:'application/pdf'}));
+  if(sink)await sink(out);else await saveFile(outName||base()+(lv?'-compressed':only?'-pages':'-annotated')+'.pdf',new Blob([out],{type:'application/pdf'}));
   if(lv){const was=S.srcs.reduce((t,x)=>t+x.bytes.length,0);setTimeout(()=>toast(st&&st.done?`صار حجم الملف ${mb(out.length)} بدلاً من ${mb(was)} (ضُغطت ${st.done} صورة)`:'لم أجد صوراً يمكن ضغطها في هذا الملف'),1200)}
  }catch(e){console.error(e);toast('حدث خطأ أثناء إنشاء الملف')}
  btn.disabled=false;btn.innerHTML=old;
 }
 $('save').onclick=save;
+/* ---------- file menu & library ---------- */
+const LIB={idx:null};
+async function libIdx(){if(!LIB.idx){try{const v=await idbGet('libidx');LIB.idx=Array.isArray(v)?v:[]}catch(e){LIB.idx=[]}}return LIB.idx}
+async function fileMenu(btn){const L=await libIdx(),has=!!S.key&&!S.sample&&L.some(x=>x.key===S.key);
+ pop(btn,[{label:'فتح وإدراج'},
+  {html:'📂 فتح ملف من الجهاز…',fn:openDevice},
+  {html:'🔗 فتح ملف من رابط…',fn:()=>urlModal('open')},
+  {html:`📚 ملفاتي المحفوظة في الأداة${L.length?` (${L.length})`:''}`,fn:libModal},
+  {html:'⧉ إدراج ملف من الجهاز في نهاية هذا الملف…',fn:()=>$('mfile').click(),off:!S.pdf},
+  {html:'🔗 إدراج ملف من رابط في النهاية…',fn:()=>urlModal('merge'),off:!S.pdf},
+  '-',{label:'الحفظ'},
+  ...(S.fh?[{html:`💾 حفظ التعديلات في الملف الأصلي «${esc(S.fh.name)}»`,fn:saveOrig}]:[]),
+  {html:'⬇︎ تنزيل نسخة على الجهاز (مع علاماتك)',fn:save,off:!S.bytes},
+  {html:has?'✓ محفوظ في الأداة · تحديث':'🗂 حفظ الملف في الأداة (ملفاتي)',fn:libAdd,off:!S.bytes||S.sample}])}
+async function openDevice(){
+ if(window.showOpenFilePicker&&!S.noFSA){try{const [h]=await showOpenFilePicker({types:[{description:'PDF',accept:{'application/pdf':['.pdf']}}]});await openFile(await h.getFile(),{fh:h});return}
+  catch(e){if(e&&e.name==='AbortError')return;S.noFSA=true}}
+ $('file').click()}
+async function saveOrig(){const h=S.fh;if(!h||!S.bytes)return;
+ S.sink=async out=>{try{if(h.requestPermission&&await h.requestPermission({mode:'readwrite'})!=='granted')throw{name:'NotAllowedError'};const w=await h.createWritable();await w.write(out);await w.close();toast(`حُفظت التعديلات في «${h.name}» على جهازك`)}
+  catch(e){toast(e&&e.name==='NotAllowedError'?'لم يُسمح بالكتابة على الملف الأصلي':'تعذّر الحفظ في الملف الأصلي · استخدم «تنزيل نسخة على الجهاز»')}};
+ await save()}
+async function libAdd(){if(!S.bytes||S.sample){toast('افتح ملفك أولاً');return}
+ const L=await libIdx(),k=S.key,i=L.findIndex(x=>x.key===k);
+ try{await idbSet('lib:'+k,{bytes:S.bytes,name:S.name});const e={key:k,name:S.name,size:S.bytes.length,n:S.dims.length,added:i>=0?L[i].added:Date.now(),opened:Date.now()};
+  if(i>=0)L.splice(i,1);L.unshift(e);await idbSet('libidx',L);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+  persist();toast(i>=0?'الملف محفوظ في الأداة · حُدّثت بياناته':'حُفظ الملف في الأداة مع علاماتك · تجده في «ملف ← ملفاتي»')}
+ catch(e){toast('تعذّر الحفظ في الأداة · ربما امتلأت مساحة التخزين')}}
+async function libOpen(k){const L=await libIdx(),x=L.find(y=>y.key===k);let v=null;try{v=await idbGet('lib:'+k)}catch(e){}
+ if(!v||!v.bytes){toast('لم أجد هذا الملف في الأداة');if(x){L.splice(L.indexOf(x),1);idbSet('libidx',L).catch(()=>{})}return}
+ if(x){x.opened=Date.now();L.splice(L.indexOf(x),1);L.unshift(x);idbSet('libidx',L).catch(()=>{})}
+ $('hint').hidden=true;await load(new Uint8Array(v.bytes),v.name,{key:k})}
+async function libModal(){const L=await libIdx();
+ const m=modal(`<h3>📚 ملفاتي المحفوظة في الأداة</h3><p class="rmsg">الملفات هنا محفوظة داخل الأداة على هذا الجهاز مع علاماتها وموضع القراءة، وتفتح بضغطة.</p><div class="libl"></div><p class="rmsg lsz"></p>
+  <div class="row"><button class="btn" data-a="add" ${!S.bytes||S.sample?'disabled':''}>🗂 حفظ الملف الحالي هنا</button><span class="sp"></span><button class="btn" data-a="cancel">إغلاق</button></div>`);
+ const box=m.querySelector('.libl');
+ const draw=()=>{box.innerHTML=L.length?'':'<p class="rmsg">لا توجد ملفات محفوظة بعد. افتح ملفاً ثم اختر «حفظ الملف في الأداة».</p>';
+  L.forEach((x,i)=>{const r=document.createElement('div');r.className='lib'+(x.key===S.key?' on':'');r.innerHTML=`<button class="lo" data-o="${i}"><b></b><small></small></button><button class="btn icon" data-d="${i}" title="حذف من الأداة" aria-label="حذف من الأداة">🗑</button>`;
+   r.querySelector('b').textContent=x.name;r.querySelector('small').textContent=`${x.n} صفحة · ${x.size<1048576?Math.max(1,Math.round(x.size/1024))+' ك.ب':mb(x.size)} · `+(x.key===S.key?'مفتوح الآن':'آخر فتح '+new Date(x.opened).toLocaleDateString('ar'));box.appendChild(r)});
+  m.querySelector('[data-a=add]').textContent=L.some(x=>x.key===S.key)?'✓ الملف الحالي محفوظ · تحديث':'🗂 حفظ الملف الحالي هنا'};
+ draw();
+ if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{if(e&&e.quota)m.querySelector('.lsz').textContent=`المساحة المستخدمة ${mb(e.usage||0)} من ${mb(e.quota)} متاحة للأداة على هذا الجهاز`}).catch(()=>{});
+ m.onclick=async e=>{const o=e.target.closest('[data-o]'),d=e.target.closest('[data-d]'),a=e.target.closest('[data-a]');
+  if(o){m.remove();libOpen(L[+o.dataset.o].key);return}
+  if(d){if(d.dataset.c!=='1'){m.querySelectorAll('[data-d]').forEach(b=>{b.dataset.c='';b.textContent='🗑'});d.dataset.c='1';d.textContent='حذف؟';return}
+   const x=L.splice(+d.dataset.d,1)[0];await idbSet('libidx',L).catch(()=>{});await idbSet('lib:'+x.key,null).catch(()=>{});draw();toast(`حُذف «${x.name}» من الأداة`);return}
+  if(a&&a.dataset.a==='add'){await libAdd();draw();return}if(a&&a.dataset.a==='cancel')m.remove()}}
+function fixUrl(u){let m;
+ if(m=u.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/i))return`https://raw.githubusercontent.com/${m[1]}/${m[2]}/${m[3]}`;
+ if(m=u.match(/^https?:\/\/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/i))return`https://drive.google.com/uc?export=download&id=${m[1]}`;
+ if(/^https?:\/\/(www\.)?dropbox\.com\//i.test(u)){const x=new URL(u);x.hostname='dl.dropboxusercontent.com';x.searchParams.delete('dl');return x.href}
+ return u}
+function urlModal(mode){const mg=mode==='merge';
+ const m=modal(`<h3>🔗 ${mg?'إدراج ملف من رابط في نهاية هذا الملف':'فتح ملف من رابط'}</h3><p class="rmsg">الصق رابط ملف PDF. تعمل الروابط المباشرة وروابط GitHub وDropbox، وبعض المواقع تمنع الجلب المباشر.</p>
+  <input class="rng" data-i="u" type="url" dir="ltr" inputmode="url" placeholder="https://example.com/file.pdf"><p class="rmsg st" aria-live="polite"></p>
+  <div class="row"><span class="sp"></span><button class="btn" data-a="cancel">إلغاء</button><button class="btn primary" data-a="ok">${mg?'جلب وإدراج':'جلب وفتح'}</button></div>`);
+ const inp=m.querySelector('input'),st=m.querySelector('.st'),ok=m.querySelector('[data-a=ok]');setTimeout(()=>inp.focus(),30);
+ const go=async()=>{const raw=inp.value.trim();if(!/^https?:\/\/\S+$/i.test(raw)){st.textContent='اكتب رابطاً يبدأ بـ https://';return}
+  const u=fixUrl(raw);st.textContent='جارٍ جلب الملف…';ok.disabled=true;
+  try{let r;try{r=await fetch(u)}catch(e){throw new Error('net')}if(!r.ok)throw new Error('HTTP '+r.status);const b=new Uint8Array(await r.arrayBuffer());
+   if(!new TextDecoder('latin1').decode(b.subarray(0,1024)).includes('%PDF'))throw new Error('notpdf');
+   let name='';const cd=r.headers.get('content-disposition')||'';const cm=cd.match(/filename\*=UTF-8''([^;]+)|filename="?([^";]+)"?/i);
+   try{name=cm?decodeURIComponent(cm[1]||cm[2]):decodeURIComponent(new URL(r.url||u).pathname.split('/').pop()||'')}catch(e){}
+   name=(name||'ملف-من-رابط').replace(/[\\/:*?"<>|]+/g,'-');if(!/\.pdf$/i.test(name))name+='.pdf';
+   m.remove();const f=new File([b],name,{type:'application/pdf'});if(mg)mergeFile(f);else openFile(f)}
+  catch(e){ok.disabled=false;const c=e&&e.message||'';st.textContent=c==='notpdf'?'الرابط لا يشير إلى ملف PDF · تأكد أنه رابط تنزيل مباشر':/^HTTP/.test(c)?`لم يُعثر على الملف (${c.slice(5)})`:'تعذّر جلب الملف · الموقع لا يسمح بالجلب المباشر. نزّله على جهازك ثم اختر «فتح ملف من الجهاز».'}};
+ ok.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};m.querySelector('[data-a=cancel]').onclick=()=>m.remove()}
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(S.pages.length)redrawAll()},150)});
 
 /* ---------- sample document ---------- */
