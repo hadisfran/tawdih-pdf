@@ -254,7 +254,39 @@ header{gap:6px;padding-bottom:6px}
 .rate{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .rate button{height:48px;border-radius:10px;border:1px solid var(--line);background:var(--bar);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
 .rate .r1{border-color:#c8102e;color:#c8102e}.rate .r3{border-color:#15803d;color:#15803d}
-.aht{display:flex;gap:6px;flex-wrap:wrap}.aht button{flex:1;height:34px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:8px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.aht{display:grid;grid-template-columns:1fr 1fr;gap:6px}.aht button{min-width:0;overflow:hidden;text-overflow:ellipsis;height:34px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:8px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.ocrb{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.ocrb i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
+.opts{display:grid;gap:6px}.opts label{display:flex;gap:8px;align-items:center;cursor:pointer;font-size:14px}
+#rdbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:32;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;max-width:calc(100vw - 32px);background:#1f2937;color:#fff;border-radius:14px;padding:6px 8px;box-shadow:0 8px 26px rgba(0,0,0,.3);font-size:13px}
+#rdbar button,#rdbar select{height:36px;min-width:36px;border:0;border-radius:9px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:14px;padding:0 10px;cursor:pointer}
+#rdbar select option{color:#111}
+#rdbar .rdt{padding:0 6px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.85}
+.qz{display:grid;gap:12px;align-content:start;padding:14px;background:var(--soft);overflow:auto}
+.qz .qq{background:var(--bar);border:1px solid var(--line);border-radius:14px;padding:18px;font-size:19px;line-height:1.9;text-align:center}
+.qz .qq small{display:block;font-size:12px;color:var(--mute)}
+.qopts{display:grid;gap:8px}
+.qopts button{min-height:50px;border:1px solid var(--line);background:var(--bar);color:var(--ink);border-radius:10px;font:inherit;font-size:16px;padding:8px 14px;text-align:start;cursor:pointer;display:flex;gap:10px;align-items:center}
+.qopts button b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:13px}
+.qopts button.ok{border-color:#15803d;background:color-mix(in srgb,#15803d 12%,var(--bar))}.qopts button.no{border-color:#c8102e;background:color-mix(in srgb,#c8102e 10%,var(--bar))}
+.qopts.tf{grid-template-columns:1fr 1fr}.qopts.tf button{justify-content:center;font-size:18px}
+.qin{display:flex;gap:8px}.qin input{flex:1;height:48px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-size:17px;background:var(--bar);color:var(--ink)}
+.qfb{border-radius:10px;padding:10px 14px;font-size:15px;line-height:1.7}.qfb.ok{background:color-mix(in srgb,#15803d 14%,var(--bar));color:#166534}.qfb.no{background:color-mix(in srgb,#c8102e 12%,var(--bar));color:#9f1239}
+.qset{display:grid;gap:14px;background:var(--bar);border:1px solid var(--line);border-radius:14px;padding:16px}
+.qset .row label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.qres{text-align:center;background:var(--bar);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:6px}
+.qres .big{font-size:40px;font-weight:700}
+.qmis{display:grid;gap:6px}.qmis div{background:var(--bar);border:1px solid var(--line);border-inline-start:4px solid #c8102e;border-radius:8px;padding:8px 10px;font-size:14px;line-height:1.7}
+.qmis small{color:var(--mute)}
+.rec{display:grid;gap:12px;justify-items:center;text-align:center;padding:6px 0}
+.rec .rt{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:1px}
+.rec .rbtn{width:76px;height:76px;border-radius:50%;border:0;background:#c8102e;color:#fff;font-size:28px;cursor:pointer;box-shadow:0 4px 14px rgba(200,16,46,.35)}
+.rec .rbtn.on{animation:rpulse 1.2s infinite}
+@keyframes rpulse{50%{box-shadow:0 0 0 12px rgba(200,16,46,.12)}}
+.rec audio{width:100%}
+.rec .rmsg{font-size:13px;color:var(--mute);line-height:1.7}
+.rec .rmsg.err{color:#c8102e}
+.rec input[type=text]{width:100%;box-sizing:border-box;font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bar);color:var(--ink)}
+.box .row label.btn{color:var(--ink);font-size:14px;cursor:pointer}
 #tfbar{position:fixed;left:50%;transform:translateX(-50%);width:max-content;z-index:31;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;max-width:calc(100vw - 32px);background:var(--bar);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:5px 6px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:14px}
 #tfbar select{height:34px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);font-size:16px;padding:0 6px;max-width:150px}
 #tfbar input{width:52px;height:34px;flex:none;text-align:center;font-size:15px;padding:0 2px;border-radius:8px;background:var(--soft)}
@@ -325,7 +357,7 @@ header{gap:6px;padding-bottom:6px}
   <aside>
     <div class="ah">
       <div class="ahr"><h2>التعليقات</h2><label class="me">اسمك <input id="me" maxlength="30" autocomplete="name"></label></div>
-      <div class="aht"><button id="sumb" title="كل التظليل والتعليقات والعلامات في مكان واحد">📋 ملخص الملاحظات</button><button id="fcb" title="بطاقات سؤال وجواب من النص المظلل والتعليقات">🃏 بطاقات المراجعة</button></div>
+      <div class="aht"><button id="sumb" title="كل التظليل والتعليقات والعلامات في مكان واحد">📋 ملخص الملاحظات</button><button id="fcb" title="بطاقات سؤال وجواب من النص المظلل والتعليقات">🃏 بطاقات المراجعة</button><button id="rdb" title="قراءة الصفحات بصوت مسموع">🔊 استمع</button><button id="qzb" title="اختبار تفاعلي من النص المظلل والتعليقات">📝 اختبر نفسك</button></div>
       <p id="sum">—</p>
       <div class="seg" id="fst"></div>
       <div id="fcol"></div>
@@ -351,6 +383,7 @@ const TOOLS=[
  ['hl','قلم تظليل','H',1,ic('<path d="m9 15-3 3H3v-3l3-3"/><path d="m6 12 8-8 6 6-8 8z"/><path d="M14 21h7"/>')],
  ['text','نص','T',1,ic('<path d="M5 6V4h14v2M12 4v16M9 20h6"/>')],
  ['fill','الكتابة على الفراغات: انقر على السطر المنقّط أو الخط الفارغ لتكتب فوقه · Enter للفراغ التالي · انقر على الأداة مرة أخرى لحجم الخط','F',1,ic('<path d="M3 19h18" stroke-dasharray="1.5 3"/><path d="M8 4h8M12 4v11"/>')],
+ ['voice','ملاحظة صوتية: انقر على الصفحة لتسجيل صوتك في ذلك المكان · انقر على الملاحظة لتشغيلها','W',1,ic('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>')],
  ['note','تعليق','C',1,ic('<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>')],
  ['line','خط مستقيم (تحته أو شطب)','L',2,ic('<path d="M4 18h16"/><path d="M4 12h16" stroke-dasharray="2 3"/>')],
  ['rect','مستطيل','R',2,ic('<rect x="4" y="6" width="16" height="12" rx="1"/>')],
@@ -482,6 +515,7 @@ function setTool(t,btn){
  if(t==='fill'&&S.tool!=='fill'){S.tool='fill';syncBar();fillScan();toast('انقر على السطر المنقّط أو الخط الفارغ لتكتب فوقه · Enter للانتقال إلى الفراغ التالي');return}
  if(t==='shape'&&S.tool==='shape'){shapeMenu(btn||document.querySelector('[data-t=shape]'));return}
  if(t==='shape')setTimeout(()=>toast('اسحب لرسم '+SHP[S.shp]+' · انقر على الأداة مرة أخرى لاختيار شكل آخر أو التعبئة'),30);
+ if(t==='voice'&&S.tool!=='voice')setTimeout(()=>toast('انقر على المكان الذي تريد وضع الملاحظة الصوتية فيه'),30);
  if(t==='table'&&S.tool!=='table')setTimeout(()=>toast('اسحب لتحديد مكان الجدول وحجمه، أو انقر مرة لجدول بحجم افتراضي'),30);
  if(t==='mark'&&S.tool==='mark'){markMenu(btn||document.querySelector('[data-t=mark]'));return}
  if(t==='mark'&&S.tool!=='mark'){S.phrase=null;if(!ls.get('pdfann-markhint')){ls.set('pdfann-markhint','1');setTimeout(()=>toast('انقر بجانب كل إجابة لوضع ✓ · انقر على العلامة لتصبح ✗ ثم ½ · انقر على الأداة مرة أخرى للدرجة النهائية والعبارات الجاهزة'),30)}}
@@ -590,9 +624,9 @@ function mmOpen(ann){if(!S.pdf&&!S.pm.length){toast('افتح ملف PDF أول�
  el.querySelector('.win').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c!==undefined){push();if(b.dataset.c)sel.c=b.dataset.c;else delete sel.c;render();return}if(b.dataset.m)act(b.dataset.m)};
  lay.onchange=()=>{push();m.lay=lay.value;render()};
  addEventListener('resize',render);requestAnimationFrame(()=>{render();if(!ann&&!coarse)focusText(true)})}
-function mmSync(){const a=selAnn(),kind=!a||S.multi.size?'':a.type==='img'&&a.mm?'mm':a.type==='table'?'tb':(a.type==='shape'&&!isArrowShp(a))||a.type==='rect'||a.type==='ellipse'?'fl':'';let b=$('mmbar');if(!kind){if(b)b.hidden=true;return}
- if(!b){b=document.createElement('div');b.id='mmbar';b.onclick=e=>{const t=e.target.closest('button');if(!t)return;const a=selAnn();if(!a)return;const x=t.dataset.b;if(x==='mm'&&a.mm)mmOpen(a);else if(x==='tb'&&a.type==='table')tblOpen(a);else if(FILLS[x]){snap();a.fl=x;redraw(a.page)}};document.body.appendChild(b)}
- const key=kind+(kind==='fl'?(a.fl||'none'):'');if(b.dataset.k!==key){b.dataset.k=key;b.innerHTML=kind==='mm'?'<button data-b="mm">✏️ تعديل الخريطة الذهنية</button>':kind==='tb'?'<button data-b="tb">✏️ تعديل الجدول</button>':'<span>التعبئة:</span>'+Object.keys(FILLS).map(k=>`<button data-b="${k}" aria-pressed="${(a.fl||'none')===k}">${FLS[k]}</button>`).join('')}
+function mmSync(){const a=selAnn(),kind=!a||S.multi.size?'':a.type==='audio'?'au':a.type==='img'&&a.mm?'mm':a.type==='table'?'tb':(a.type==='shape'&&!isArrowShp(a))||a.type==='rect'||a.type==='ellipse'?'fl':'';let b=$('mmbar');if(!kind){if(b)b.hidden=true;return}
+ if(!b){b=document.createElement('div');b.id='mmbar';b.onclick=e=>{const t=e.target.closest('button');if(!t)return;const a=selAnn();if(!a)return;const x=t.dataset.b;if(x==='mm'&&a.mm)mmOpen(a);else if(x==='tb'&&a.type==='table')tblOpen(a);else if(x==='aup'&&a.type==='audio')auPlay(a);else if(x==='aud'&&a.type==='audio')auSave(a);else if(x==='aux'&&a.type==='audio')auDel(a);else if(FILLS[x]){snap();a.fl=x;redraw(a.page)}};document.body.appendChild(b)}
+ const key=kind+(kind==='fl'?(a.fl||'none'):kind==='au'?a.id+(AUD.id===a.id&&AUD.on?1:0):'');if(b.dataset.k!==key){b.dataset.k=key;b.innerHTML=kind==='au'?`<span>🎙️ ${fmtDur(a.dur)}${a.text?' · '+esc(a.text):''}</span><button data-b="aup">${AUD.id===a.id&&AUD.on?'⏸ إيقاف':'▶ تشغيل'}</button><button data-b="aud">⬇ تنزيل</button><button data-b="aux">🗑 حذف</button>`:kind==='mm'?'<button data-b="mm">✏️ تعديل الخريطة الذهنية</button>':kind==='tb'?'<button data-b="tb">✏️ تعديل الجدول</button>':'<span>التعبئة:</span>'+Object.keys(FILLS).map(k=>`<button data-b="${k}" aria-pressed="${(a.fl||'none')===k}">${FLS[k]}</button>`).join('')}
  b.hidden=false;b.style.top=($('viewer').getBoundingClientRect().top+10)+'px'}
 
 /* ---------- text format bar ---------- */
@@ -757,6 +791,10 @@ function stampMenu(btn){pop(btn,STAMPS.map(([l,c],i)=>({html:`<span class="stp" 
 $('more').onclick=e=>pop(e.currentTarget,[
  {html:'📋 ملخص الملاحظات',fn:()=>sumOpen()},
  {html:'🃏 بطاقات المراجعة',fn:()=>fcOpen()},
+ {html:'📝 اختبار تفاعلي',fn:()=>qzOpen()},
+ {html:'🔊 قراءة الصفحات بالصوت',fn:rdOpen},
+ {html:'🎙️ ملاحظة صوتية',fn:()=>setTool('voice')},
+ {html:'🔤 التعرف على النص (للملفات الممسوحة)',fn:ocrModal},
  '-',
  {html:'🗜 حفظ نسخة مضغوطة (حجم أصغر)',fn:shrinkModal},
  '-',
@@ -765,7 +803,7 @@ $('more').onclick=e=>pop(e.currentTarget,[
  '-',
  {html:'✕ مسح كل العلامات والتعليقات',fn:()=>{if(!S.anns.length)return;snap();S.anns=[];S.sel=null;redrawAll();renderList();toast('مُسح كل شيء · يمكنك التراجع (Ctrl+Z)')}}
 ]);
-function modal(html){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="box" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(m);m.addEventListener('pointerdown',e=>{if(e.target===m)m.remove()});m.addEventListener('keydown',e=>{if(e.key==='Escape')m.remove();e.stopPropagation()});return m}
+function modal(html){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="box" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(m);m.addEventListener('pointerdown',e=>{if(e.target===m)m.remove()});m.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();m.remove()}e.stopPropagation()});return m}
 
 /* ---------- history ---------- */
 const hstate=()=>JSON.stringify({a:S.anns,p:S.pm,w:S.wm||null});
@@ -777,7 +815,7 @@ $('undo').onclick=undo;$('redo').onclick=redo;
 $('clear').onclick=()=>{if(S.multi.size){delMulti();return}if(S.sel){const a=selAnn();snap();S.anns=S.anns.filter(b=>b.id!==S.sel);S.sel=null;if(a)redraw(a.page);renderList();return}const n=S.anns.filter(a=>a.page===S.cur).length;if(!n){toast('لا توجد علامات في هذه الصفحة');return}snap();S.anns=S.anns.filter(a=>a.page!==S.cur);redrawAll();renderList();toast(`مُسحت علامات الصفحة ${S.cur+1} · يمكنك التراجع`)};
 
 /* ---------- loading ---------- */
-function normalize(a){if(a.type==='note'){a.status=a.status||'open';a.replies=Array.isArray(a.replies)?a.replies:[];a.author=a.author||'أنا';a.time=a.time||Date.now()}if(a.type==='text')measure(a);if(a.type==='table')a.rows=a.rows.map(r=>r.map(c=>String(c==null?'':c)));return a}
+function normalize(a){if(a.type==='note'){a.status=a.status||'open';a.replies=Array.isArray(a.replies)?a.replies:[];a.author=a.author||'أنا';a.time=a.time||Date.now()}if(a.type==='text')measure(a);if(a.type==='table')a.rows=a.rows.map(r=>r.map(c=>String(c==null?'':c)));if(a.type==='audio'){a.author=a.author||'أنا';a.time=a.time||Date.now();a.dur=+a.dur||0;a.color=a.color||'#2563eb'}return a}
 async function load(bytes,name,o={}){
  commitEditor();
  S.sample=!!o.sample;S.key=S.sample?'sample':(o.key||fp(bytes,name));
@@ -799,6 +837,7 @@ async function load(bytes,name,o={}){
  S.anns=S.anns.filter(a=>a.page<S.dims.length);
  S.strip=false;
  buildThumbs();fit();renderList();
+ if(!S.sample){const k=S.key;setTimeout(()=>ensureText(0).then(t=>{if(S.key===k&&!t.length&&S.pm.length&&!S.pm[0].blank)toast('يبدو أن هذا الملف ممسوح ضوئياً · لتحويله إلى نص قابل للبحث والتظليل والقراءة: ⋯ ← التعرف على النص')}).catch(()=>{}),1800)}
  if(!S.sample){const k=S.key;readNative().then(nat=>{if(S.key!==k)return;S.strip=nat.found;if(anns===undefined&&nat.notes.length&&!S.anns.length){S.anns=nat.notes;redrawAll();renderList();toast(`استُوردت ${nat.notes.length} تعليقات موجودة في الملف مع ردودها`)}}).catch(()=>{})}
 }
 async function readNative(){
@@ -1348,12 +1387,14 @@ function bbox(a){
  if(a.type==='mark'){const[w,h]=markDims(a);return[a.x,a.y,a.x+w,a.y+h]}
  if(a.type==='text')return[a.x,a.y,a.x+a.tw,a.y+a.th];
  if(a.type==='note')return[a.x,a.y-28,a.x+28,a.y];
+ if(a.type==='audio')return[a.x,a.y,a.x+AUW,a.y+AUH];
  if(a.type==='img')return[a.x,a.y,a.x+a.w,a.y+a.h];
  if(a.type==='stamp'){const[w,h]=stampDims(a);return[a.x,a.y,a.x+w,a.y+h]}
  let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;(a.type==='shape'&&a.k==='carrow'?a.pts.concat([(([qx,qy])=>[(a.pts[0][0]+a.pts[1][0])/4+qx/2,(a.pts[0][1]+a.pts[1][1])/4+qy/2])(shpCtrl(a))]):a.pts).forEach(([x,y])=>{x1=Math.min(x1,x);y1=Math.min(y1,y);x2=Math.max(x2,x);y2=Math.max(y2,y)});
  const m=(a.type==='hl'?a.w*3:a.w)/2;return[x1-m,y1-m,x2+m,y2+m];
 }
 function draw(ctx,a){
+ if(a.type==='audio'){auDraw(ctx,a);return}
  ctx.save();ctx.strokeStyle=ctx.fillStyle=a.color;ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=a.w;
  const P=a.pts;
  if(a.type==='pen'||a.type==='hl'){
@@ -1394,6 +1435,7 @@ function redraw(i,fast){
  if(S.tool==='fill'){const B=blkGet(i);if(!B)blanksOf(i).then(v=>{if(S.tool==='fill'&&v.length)redraw(i,true)});if(B){ctx.save();ctx.fillStyle='rgba(29,78,216,.07)';ctx.strokeStyle='rgba(29,78,216,.45)';ctx.lineWidth=1/z;B.forEach(b=>{if(S.anns.some(a=>a.type==='text'&&a.page===i&&a.blk===b.id))return;ctx.fillRect(b.x0,b.y-b.h,b.x1-b.x0,b.h);ctx.beginPath();ctx.moveTo(b.x0,b.y+.5);ctx.lineTo(b.x1,b.y+.5);ctx.stroke()});ctx.restore()}}
  const ws=S.wmSel;if(ws&&ws.sim&&ws.sim[i]){ctx.save();ctx.fillStyle='rgba(234,88,12,.14)';ctx.strokeStyle='#ea580c';ctx.lineWidth=1.5/z;ctx.setLineDash([4/z,3/z]);ws.sim[i].forEach(q=>{ctx.beginPath();q.forEach(([x,y],k)=>k?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill();ctx.stroke()});ctx.restore()}
  if(ws&&ws.page===i&&ws.polys){ctx.save();ctx.fillStyle='rgba(200,16,46,.16)';ctx.strokeStyle='#c8102e';ctx.lineWidth=2/z;ctx.setLineDash([6/z,4/z]);ws.polys.forEach(q=>{ctx.beginPath();q.forEach(([x,y],k)=>k?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill();ctx.stroke()});ctx.restore()}
+ if(RD.cur&&RD.cur.page===i){const c=RD.cur;ctx.save();ctx.fillStyle='rgba(29,78,216,.13)';ctx.strokeStyle='rgba(29,78,216,.55)';ctx.lineWidth=1.2/z;ctx.fillRect(c.x0-4,c.y0-3,c.x1-c.x0+8,c.y1-c.y0+6);ctx.strokeRect(c.x0-4,c.y0-3,c.x1-c.x0+8,c.y1-c.y0+6);ctx.restore()}
  S.hits.forEach((h,k)=>{if(h.page!==i)return;ctx.fillStyle=k===S.hit?'rgba(234,88,12,.45)':'rgba(234,88,12,.2)';ctx.fillRect(h.x-1,h.y-1,h.w+2,h.h+2);if(k===S.hit){ctx.strokeStyle='#ea580c';ctx.lineWidth=1.5/z;ctx.strokeRect(h.x-1,h.y-1,h.w+2,h.h+2)}});
  const s=selAnn();if(s&&s.page===i&&s.type!=='note'){const[x1,y1,x2,y2]=bbox(s);ctx.save();ctx.setLineDash([4/z,3/z]);ctx.lineWidth=1/z;ctx.strokeStyle='#c8102e';ctx.strokeRect(x1-3,y1-3,x2-x1+6,y2-y1+6);
   if(RESIZABLE(s.type)){ctx.setLineDash([]);ctx.fillStyle='#fff';const hs=10/z;ctx.fillRect(x2+3-hs/2,y2+3-hs/2,hs,hs);ctx.strokeRect(x2+3-hs/2,y2+3-hs/2,hs,hs)}ctx.restore()}
@@ -1429,7 +1471,7 @@ function updSum(){const n=S.anns.filter(a=>a.type==='note').length,o=S.anns.leng
 function dseg(px,py,[x1,y1],[x2,y2]){const dx=x2-x1,dy=y2-y1,l=dx*dx+dy*dy;let t=l?((px-x1)*dx+(py-y1)*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(px-x1-t*dx,py-y1-t*dy)}
 function hit(i,x,y){
  for(let k=S.anns.length-1;k>=0;k--){const a=S.anns[k];if(a.page!==i||a.type==='note')continue;
-  if(a.type==='text'||a.type==='img'||a.type==='stamp'||a.type==='mark'||a.type==='ellipse'||a.type==='table'){const[x1,y1,x2,y2]=bbox(a);if(x>=x1-4&&x<=x2+4&&y>=y1-4&&y<=y2+4)return a;continue}
+  if(a.type==='text'||a.type==='img'||a.type==='stamp'||a.type==='mark'||a.type==='ellipse'||a.type==='table'||a.type==='audio'){const[x1,y1,x2,y2]=bbox(a);if(x>=x1-4&&x<=x2+4&&y>=y1-4&&y<=y2+4)return a;continue}
   const tol=(a.type==='hl'?a.w*1.5:a.w/2)+5;
   if(a.type==='shape'){if(shpHit(a,x,y,tol))return a;continue}
   if(a.type==='rect'&&a.fl&&a.fl!=='none'){const b=bbox(a);if(x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3])return a}
@@ -1446,7 +1488,7 @@ function bind(p){
  const pos=e=>{const r=p.ac.getBoundingClientRect();return[(e.clientX-r.left)/S.zoom,(e.clientY-r.top)/S.zoom]};
  p.ac.addEventListener('pointerdown',e=>{
   const penErase=e.pointerType==='pen'&&(e.button===5||e.button===2||(e.buttons&34)>0);hideTip();
-  S.cur=p.i;track();if(S.wmPick){if(e.button>0||palmy(e))return;e.preventDefault();const[x,y]=pos(e);wmPickAt(p,x,y,e);return}if((S.tool==='hand'||e.button>0)&&!penErase)return;
+  S.cur=p.i;track();if(S.tool==='hand'&&e.button===0&&!penErase){const[x,y]=pos(e),au=auHit(p.i,x,y);if(au){e.preventDefault();auPlay(au);return}}if(RD.open&&S.tool==='hand'&&e.button===0&&!penErase){const[x,y]=pos(e);rdStart(p.i,y);return}if(S.wmPick){if(e.button>0||palmy(e))return;e.preventDefault();const[x,y]=pos(e);wmPickAt(p,x,y,e);return}if((S.tool==='hand'||e.button>0)&&!penErase)return;
   if(palmy(e))return;
   e.preventDefault();const[x,y]=pos(e);
   if(S.editing){commitEditor();if(S.tool==='text')return}
@@ -1465,6 +1507,7 @@ function bind(p){
   }
   else if(t==='text'){const a=hit(p.i,x,y);if(a&&a.type==='text')openEditor(p,a);else openEditor(p,{id:uid(),type:'text',page:p.i,x,y:y-S.size*2.2,color:S.color,fs:S.tf.fs||Math.round(10+S.size*2),text:'',isNew:true})}
   else if(t==='note'){snap();const a={id:uid(),type:'note',page:p.i,x,y,color:S.color,text:'',author:S.me,time:Date.now(),status:'open',replies:[]};S.anns.push(a);S.sel=a.id;redraw(p.i);S.filter.st=S.filter.st==='resolved'?'all':S.filter.st;if(!S.side)setSide(true);renderList(true)}
+  else if(t==='voice'){const au=auHit(p.i,x,y);if(au){S.sel=au.id;redraw(p.i);mmSync();auPlay(au);return}recOpen(p.i,x,y)}
   else if(t==='mark')markAt(p,x,y);
   else if(t==='fill')fillAt(p,x,y);
   else if(t==='stamp'){const[l,c]=STAMPS[S.stamp];const a={id:uid(),type:'stamp',page:p.i,label:l,color:c,s:1,date:new Date().toLocaleDateString('ar',{day:'numeric',month:'long',year:'numeric'}),x,y};const[w,h]=stampDims(a);a.x-=w/2;a.y-=h/2;place(a,p)}
@@ -1606,7 +1649,7 @@ function pickImage(f){
 /* ---------- search ---------- */
 function norm(s){let o='',map=[];for(let i=0;i<s.length;i++){let c=s[i].toLowerCase();if(/[ً-ْـ]/.test(c))continue;c=c.replace(/[أإآ]/,'ا').replace('ى','ي').replace('ة','ه');o+=c;map.push(i)}return{s:o,map}}
 async function ensureText(i){if(S.text[i])return S.text[i];const page=await getPg(i);if(!page)return S.text[i]=[];const vp=vpOf(page,i,1),tc=await page.getTextContent();
- S.text[i]=tc.items.filter(it=>it.str&&it.str.trim()).map(it=>{const tx=pdfjsLib.Util.transform(vp.transform,it.transform),fh=Math.hypot(tx[2],tx[3]);return{str:it.str,x:tx[4],y:tx[5]-fh*.85,w:it.width,h:fh*1.08}});return S.text[i]}
+ S.text[i]=tc.items.filter(it=>it.str&&it.str.trim()).map(it=>{const tx=pdfjsLib.Util.transform(vp.transform,it.transform),fh=Math.hypot(tx[2],tx[3]);return{str:it.str,x:tx[4],y:tx[5]-fh*.85,w:it.width,h:fh*1.08}});if(S.text[i].length<3){const o=await ocrGet(i);if(o&&o.length){const v=o.slice();v.ocr=1;S.text[i]=v}}return S.text[i]}
 let qt;$('q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(runSearch,250)});
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();goHit(S.hit+(e.shiftKey?-1:1))}if(e.key==='Escape'){$('q').value='';runSearch();$('q').blur()}e.stopPropagation()});
 $('qnext').onclick=()=>goHit(S.hit+1);$('qprev').onclick=()=>goHit(S.hit-1);
@@ -1676,7 +1719,7 @@ function focusCard(id,edit){const c=document.querySelector(`.card[data-id="${id}
 const ARX=/[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/,HLT=new WeakMap(),PGC=new Map(),DAY=864e5,IV=[0,0,1,3,7,16];
 function lineOf(items,cy,h){const L=items.filter(it=>Math.abs(it.y+it.h/2-cy)<Math.max(h,it.h)*.5);const ar=L.filter(it=>ARX.test(it.str)).length>=L.filter(it=>/\S/.test(it.str)).length/2;L.sort((p,q)=>ar?q.x-p.x:p.x-q.x);return{L,ar}}
 function joinLine({L,ar},mk){let out='',prev=null;L.forEach(it=>{if(prev){const gap=ar?prev.x-(it.x+it.w):it.x-(prev.x+prev.w);if(gap>it.h*.12&&!/\s$/.test(out))out+=' '}const MIR={'(':')',')':'(','[':']',']':'[','{':'}','}':'{','<':'>','>':'<','«':'»','»':'«'};const fx=t2=>ar&&[...it.str].length===1&&MIR[t2.replace(/[\u0001\u0002]/g,'')]?t2.replace(/[^\u0001\u0002]/,c=>MIR[c]):t2;out+=fx(mk?mk(it):it.str);prev=it});return out.normalize('NFKC').replace(/[ \t]+/g,' ').trim()}
-async function hlInfo(a){const key=JSON.stringify([a.pts.length,a.pts[0],a.pts[a.pts.length-1],a.w,a.page,S.pm[a.page]]),c=HLT.get(a);if(c&&c.k===key)return c.v;
+async function hlInfo(a){const key=JSON.stringify([a.pts.length,a.pts[0],a.pts[a.pts.length-1],a.w,a.page,S.pm[a.page],OCR.v]),c=HLT.get(a);if(c&&c.k===key)return c.v;
  let v={t:'',q:''};try{const items=await ensureText(a.page),r=a.w*1.5,P=a.pts,bb=bbox(a),sel=new Map();
  const near=(x,y,t)=>{if(P.length===1)return Math.hypot(x-P[0][0],y-P[0][1])<t;for(let j=0;j<P.length-1;j++)if(dseg(x,y,P[j],P[j+1])<t)return true;return false};
  items.forEach(it=>{if(it.x>bb[2]||it.x+it.w<bb[0]||it.y>bb[3]||it.y+it.h<bb[1])return;const ch=[...it.str],n=ch.length,rtl=ARX.test(it.str),cw=it.w/n,cy=it.y+it.h/2,t=r+it.h*.25;let st=-1,e=-1;
@@ -1697,7 +1740,7 @@ async function pageCanvas(i){const key=blkKey(i);if(PGC.has(key))return PGC.get(
  PGC.set(key,pr);if(PGC.size>3){const o=PGC.keys().next().value;PGC.get(o).then(freeCanvas);PGC.delete(o)}return pr}
 async function snip(a,pad=6){try{const cv=await pageCanvas(a.page);if(!cv)return'';const b=bbox(a),k=cv.k,x=Math.max(0,(b[0]-pad)*k),y=Math.max(0,(b[1]-pad)*k),w=Math.min(cv.width-x,(b[2]-b[0]+2*pad)*k),h=Math.min(cv.height-y,(b[3]-b[1]+2*pad)*k);if(w<4||h<4)return'';
  const o=document.createElement('canvas');o.width=Math.round(w);o.height=Math.round(h);const c=o.getContext('2d');c.drawImage(cv,x,y,w,h,0,0,w,h);c.setTransform(k,0,0,k,-x,-y);draw(c,a);const u=o.toDataURL('image/jpeg',.86);freeCanvas(o);return u}catch(e){return''}}
-const SK={hl:'تظليل',note:'تعليق',text:'نص مكتوب',mark:'تصحيح',mm:'خريطة ذهنية',table:'جدول',img:'صورة أو توقيع',stamp:'ختم',draw:'رسوم وأشكال'};
+const SK={hl:'تظليل',note:'تعليق',audio:'ملاحظة صوتية',text:'نص مكتوب',mark:'تصحيح',mm:'خريطة ذهنية',table:'جدول',img:'صورة أو توقيع',stamp:'ختم',draw:'رسوم وأشكال'};
 const skind=a=>a.type==='img'?(a.mm?'mm':'img'):SK[a.type]?a.type:'draw';
 const markTxt=a=>a.k==='num'?'درجة: '+numTxt(a):a.k==='tot'?'الدرجة النهائية: '+gradeTxt():(MK[a.k]||MK.ok)[0]+' '+(MK[a.k]||MK.ok)[2];
 async function sumItems(){const out=[],draws=new Map();
@@ -1706,6 +1749,7 @@ async function sumItems(){const out=[],draws=new Map();
   if(k==='hl'){const v=await hlInfo(a);it.text=v.t;if(!v.t)it.img=await snip(a)}
   else if(k==='note'){it.text=a.text||'(تعليق فارغ)';it.sub=a.replies.map(r=>`${r.author}: ${r.text}`);it.meta=`${a.author} · ${a.status==='resolved'?'محلول':'مفتوح'}`}
   else if(k==='text')it.text=a.text;
+  else if(k==='audio'){it.text=(a.text||'تسجيل صوتي')+' · '+fmtDur(a.dur);it.meta=a.author}
   else if(k==='mark'){it.text=markTxt(a);it.color=(MK[a.k]||MK.ok)[1]}
   else if(k==='mm')it.text=a.mm.root.t+(a.mm.root.k.length?' ← '+a.mm.root.k.map(n=>n.t).join('، '):'');
   else if(k==='table'){it.text=`${a.rows.length}×${a.rows[0].length}: `+a.rows[0].filter(Boolean).join(' | ');if(a.rows.length>1)it.sub=a.rows.slice(1,4).map(r=>r.filter(Boolean).join(' | ')).filter(Boolean)}
@@ -1714,7 +1758,68 @@ async function sumItems(){const out=[],draws=new Map();
   out.push(it)}
  draws.forEach(d=>d.text=`${d.n} ${d.n===1?'رسم أو شكل':d.n<11?'رسوم وأشكال':'رسماً وشكلاً'}`);
  return out.sort((p,q)=>p.page-q.page||p.y-q.y||q.x-p.x)}
-function annGo(a){const p=S.pages[a.page];if(!p)return;if(a.type==='note'){S.sel=a.id;if(!S.side)setSide(true);renderList();redraw(a.page);setTimeout(()=>jump(a),60);return}
+/* ---------- voice notes ---------- */
+const AUW=64,AUH=24,AUMAX=180;
+const AUD={el:null,id:null,on:false,t:0};
+const fmtDur=d=>{d=Math.max(0,Math.round(+d||0));return Math.floor(d/60)+':'+String(d%60).padStart(2,'0')};
+const auExt=m=>/ogg/.test(m)?'ogg':/mp4|m4a|aac/.test(m)?'m4a':/mpeg|mp3/.test(m)?'mp3':/wav/.test(m)?'wav':'webm';
+function auHit(i,x,y){for(let k=S.anns.length-1;k>=0;k--){const a=S.anns[k];if(a.page===i&&a.type==='audio'&&x>=a.x-4&&x<=a.x+AUW+4&&y>=a.y-4&&y<=a.y+AUH+4)return a}return null}
+function auDraw(ctx,a){const x=a.x,y=a.y,w=AUW,h=AUH,r=h/2,on=AUD.id===a.id&&AUD.on;ctx.save();
+ ctx.shadowColor='rgba(0,0,0,.25)';ctx.shadowBlur=4;ctx.shadowOffsetY=1;ctx.fillStyle=a.color||'#2563eb';ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);ctx.fill();ctx.shadowColor='transparent';
+ if(AUD.id===a.id&&a.dur){const f=Math.min(1,AUD.t/a.dur);ctx.save();ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);ctx.clip();ctx.fillStyle='rgba(255,255,255,.28)';ctx.fillRect(x+w*(1-f),y,w*f,h);ctx.restore()}
+ const cx=x+w-r,cy=y+r;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(cx,cy,r-3.5,0,7);ctx.fill();ctx.fillStyle=a.color||'#2563eb';
+ if(on){ctx.fillRect(cx-4,cy-4.5,3,9);ctx.fillRect(cx+1,cy-4.5,3,9)}else{ctx.beginPath();ctx.moveTo(cx+4.5,cy);ctx.lineTo(cx-2.5,cy-5);ctx.lineTo(cx-2.5,cy+5);ctx.closePath();ctx.fill()}
+ ctx.fillStyle='#fff';ctx.font='700 11px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='ltr';
+ const bx=x+8;for(let k=0;k<3;k++){const hh=[5,9,6][k];ctx.fillRect(bx+k*3.2,cy-hh/2,1.8,hh)}
+ ctx.fillText(fmtDur(on||AUD.id===a.id?AUD.t:a.dur),x+(w-2*r)/2+11,cy+.5);ctx.restore()}
+function auStop(){const id=AUD.id;if(AUD.el){AUD.el.pause();AUD.el.src=''}AUD.el=null;AUD.id=null;AUD.on=false;AUD.t=0;const a=S.anns.find(b=>b.id===id);if(a)redraw(a.page);mmSync()}
+function auPlay(a){if(AUD.id===a.id&&AUD.el){if(AUD.on)AUD.el.pause();else AUD.el.play().catch(()=>{});return}
+ auStop();if(RD.on)rdStop();const el=new Audio(a.src);AUD.el=el;AUD.id=a.id;AUD.t=0;
+ const up=()=>{if(AUD.el!==el)return;AUD.t=el.currentTime||0;if(isFinite(el.duration)&&el.duration>0&&Math.abs(el.duration-a.dur)>1)a.dur=el.duration;const p=S.pages[a.page];if(p)frame(p)};
+ el.ontimeupdate=up;el.onplay=()=>{AUD.on=true;up();mmSync()};el.onpause=()=>{AUD.on=false;up();mmSync()};el.onended=()=>{if(AUD.el===el)auStop()};
+ el.onerror=()=>{if(AUD.el===el){auStop();toast('تعذّر تشغيل هذا التسجيل في هذا المتصفح')}};
+ el.play().catch(e=>{if(AUD.el===el&&e&&e.name!=='AbortError'){auStop();toast('تعذّر تشغيل الصوت')}})}
+async function auSave(a){const m=/^data:([^;,]+)/.exec(a.src),mt=m?m[1]:'audio/webm';const b=await(await fetch(a.src)).blob();saveFile(`${base()} - صوت صفحة ${a.page+1}.${auExt(mt)}`,b)}
+function auDel(a){if(AUD.id===a.id)auStop();snap();S.anns=S.anns.filter(b=>b!==a);S.sel=null;redraw(a.page);mmSync();changed()}
+const blobURL=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
+const auLen=src=>new Promise(ok=>{const el=new Audio();let done=false;const fin=v=>{if(done)return;done=true;el.src='';ok(v)};
+ el.preload='metadata';el.onloadedmetadata=()=>{if(isFinite(el.duration))fin(el.duration);else{el.currentTime=1e7;el.ontimeupdate=()=>{if(isFinite(el.duration))fin(el.duration)}}};el.onerror=()=>fin(0);setTimeout(()=>fin(0),4000);el.src=src});
+function recOpen(page,x,y){auStop();if(RD.on)rdStop();
+ const m=modal(`<h3>ملاحظة صوتية · صفحة ${page+1}</h3><div class="rec"><div class="rt" dir="ltr">0:00</div><button class="rbtn" aria-label="ابدأ التسجيل">🎙️</button>
+ <div class="rmsg">اضغط الزر لبدء التسجيل، ثم اضغطه مرة أخرى للإيقاف · الحد الأقصى ${AUMAX/60} دقائق</div><audio controls hidden></audio>
+ <input type="text" placeholder="عنوان قصير (اختياري)" maxlength="80" hidden></div>
+ <div class="row"><label class="btn">📎 إرفاق ملف صوتي<input type="file" accept="audio/*" hidden></label><span class="sp"></span><button class="btn" data-x="cancel">إلغاء</button><button class="btn primary" data-x="ok" disabled>حفظ على الصفحة</button></div>`);
+ const Q=q=>m.querySelector(q),tm=Q('.rt'),btn=Q('.rbtn'),msg=Q('.rmsg'),au=Q('audio'),ttl=Q('input[type=text]'),ok=Q('[data-x=ok]');
+ let rec=null,stream=null,chunks=[],t0=0,tick=0,res=null;
+ const kill=()=>{clearInterval(tick);if(rec&&rec.state!=='inactive'){rec.onstop=null;try{rec.stop()}catch(e){}}if(stream)stream.getTracks().forEach(t=>t.stop());stream=null};
+ const close=()=>{kill();m.remove()};
+ new MutationObserver((_,o)=>{if(!m.isConnected){kill();o.disconnect()}}).observe(document.body,{childList:true});
+ const ready=async(src,dur,mime)=>{res={src,dur,mime};au.src=src;au.hidden=false;ttl.hidden=false;ok.disabled=false;tm.textContent=fmtDur(dur);msg.className='rmsg';msg.textContent='استمع للتسجيل ثم احفظه، أو اضغط الزر لتسجيل جديد';btn.textContent='🔁';btn.setAttribute('aria-label','تسجيل جديد')};
+ const fail=t=>{msg.className='rmsg err';msg.textContent=t};
+ btn.onclick=async()=>{
+  if(rec&&rec.state==='recording'){rec.stop();return}
+  const md=navigator.mediaDevices;if(!md||!md.getUserMedia||!window.MediaRecorder){fail('التسجيل غير متاح في هذا العرض. استخدم «إرفاق ملف صوتي» لإضافة تسجيل من جهازك.');return}
+  try{stream=await md.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){stream=null;fail(e&&e.name==='NotAllowedError'?'لم يُسمح بالوصول إلى الميكروفون. اسمح به من إعدادات المتصفح، أو استخدم «إرفاق ملف صوتي».':'تعذّر الوصول إلى الميكروفون في هذا العرض. استخدم «إرفاق ملف صوتي» بدلاً من ذلك.');return}
+  if(!m.isConnected){kill();return}
+  const mt=['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/mp4','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
+  try{rec=new MediaRecorder(stream,mt?{mimeType:mt,audioBitsPerSecond:32000}:{audioBitsPerSecond:32000})}catch(e){try{rec=new MediaRecorder(stream)}catch(e2){kill();fail('تعذّر بدء التسجيل في هذا المتصفح. استخدم «إرفاق ملف صوتي».');return}}
+  chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  rec.onstop=async()=>{clearInterval(tick);const dur=(Date.now()-t0)/1000;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;btn.classList.remove('on');
+   const b=new Blob(chunks,{type:(rec.mimeType||mt||'audio/webm').split(';')[0]});if(!b.size){fail('لم يُلتقط أي صوت. حاول مرة أخرى.');btn.textContent='🎙️';return}
+   ready(await blobURL(b),dur,b.type)};
+  res=null;ok.disabled=true;au.hidden=true;rec.start(1000);t0=Date.now();btn.classList.add('on');btn.textContent='⏹';btn.setAttribute('aria-label','إيقاف التسجيل');msg.className='rmsg';msg.textContent='جارٍ التسجيل… تحدّث الآن';
+  tick=setInterval(()=>{const d=(Date.now()-t0)/1000;tm.textContent=fmtDur(d);if(d>=AUMAX&&rec.state==='recording')rec.stop()},250)};
+ Q('input[type=file]').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(!/^audio\//.test(f.type)&&!/\.(mp3|m4a|aac|wav|ogg|oga|opus|webm|weba)$/i.test(f.name)){fail('الرجاء اختيار ملف صوتي');return}
+  if(f.size>8e6){fail('الملف كبير جداً (الحد 8 ميغابايت). اختر مقطعاً أقصر.');return}
+  if(rec&&rec.state==='recording'){rec.onstop=null;rec.stop();kill();btn.classList.remove('on')}
+  const src=await blobURL(f.type?f:new Blob([f],{type:'audio/'+auExt(f.name.split('.').pop())}));ready(src,await auLen(src),f.type);if(!ttl.value)ttl.value=f.name.replace(/\.[^.]+$/,'').slice(0,80)};
+ m.addEventListener('click',e=>{const t=e.target.closest('[data-x]');if(!t)return;
+  if(t.dataset.x==='cancel')close();
+  else if(t.dataset.x==='ok'&&res){const[W,H]=S.dims[page]||[1e4,1e4];const a=normalize({id:uid(),type:'audio',page,x:Math.max(0,Math.min(W-AUW,x-AUW/2)),y:Math.max(0,Math.min(H-AUH,y-AUH/2)),src:res.src,dur:res.dur,color:S.color,author:S.me,time:Date.now(),text:ttl.value.trim()});
+   snap();S.anns.push(a);S.sel=a.id;close();redraw(page);mmSync();changed();toast('أُضيفت الملاحظة الصوتية · انقر عليها لتشغيلها')}});
+ btn.focus()}
+function annGo(a){const p=S.pages[a.page];if(!p)return;if(a.type==='audio')setTimeout(()=>auPlay(a),350);if(a.type==='note'){S.sel=a.id;if(!S.side)setSide(true);renderList();redraw(a.page);setTimeout(()=>jump(a),60);return}
  if(S.tool!=='select')setTool('select');S.sel=a.id;S.multi.clear();const v=$('viewer'),b=bbox(a),r=p.el.getBoundingClientRect(),vr=v.getBoundingClientRect();v.scrollTop+=r.top-vr.top+b[1]*S.zoom-v.clientHeight/3;redraw(a.page)}
 function xWin(title,tb,ft){const el=document.createElement('div');el.id='xed';el.tabIndex=-1;el.innerHTML=`<div class="win" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h3>${esc(title)}</h3><div class="mmtb">${tb}</div><div class="xb"><div class="xempty">جارٍ التجهيز…</div></div><div class="mmft">${ft}</div></div>`;
  const old=$('xed');if(old)old.remove();document.body.appendChild(el);el.addEventListener('pointerdown',e=>{if(e.target===el)el.remove()});el.focus();return el}
@@ -1770,7 +1875,7 @@ async function fcCards(){const out=[];for(const a of S.anns){if(a.page>=S.pm.len
  return out.sort((p,q)=>p.a.page-q.a.page||bbox(p.a)[1]-bbox(q.a)[1])}
 const fcOf=a=>a.fc||(a.fc={});
 async function fcOpen(){if(!S.pdf&&!S.pm.length){toast('افتح ملف PDF أولاً');return}commitEditor();closePop();
- const el=xWin('بطاقات المراجعة','<b data-v="n"></b><span class="sp"></span><button data-x="study">▶ ابدأ المراجعة</button><button data-x="anki" title="ملف نصي يُستورد في Anki أو Quizlet">تصدير لـ Anki</button><button data-x="pdf">طباعة البطاقات PDF</button>',
+ const el=xWin('بطاقات المراجعة','<b data-v="n"></b><span class="sp"></span><button data-x="study">▶ ابدأ المراجعة</button><button data-x="anki" title="ملف نصي يُستورد في Anki أو Quizlet">تصدير لـ Anki</button><button data-x="pdf">طباعة البطاقات PDF</button><button data-x="quiz">📝 اختبار</button>',
   '<small>كل نص تظلّله يصبح بطاقة: السؤال هو السطر مع إخفاء الجزء المظلل، والإجابة هي النص المظلل. والتعليق يصبح سؤالاً وردودُه إجابة. عدّل أي بطاقة كما تشاء.</small><button class="btn" data-x="close">إغلاق</button>');
  const B=el.querySelector('.xb'),tb=el.querySelector('.mmtb');let cards=await fcCards();if(!el.isConnected)return;
  const inc=()=>cards.filter(c=>!(c.a.fc&&c.a.fc.off)&&(c.ans||c.img));
@@ -1793,7 +1898,7 @@ async function fcOpen(){if(!S.pdf&&!S.pm.length){toast('افتح ملف PDF أو
  const rate=r=>{const f=fcOf(cur.a),b=f.b||1;st[r]++;if(r===1){f.b=1;f.n=Date.now();Q.push(cur)}else if(r===2){f.b=b;f.n=Date.now()+Math.max(.5,IV[b])*DAY/2}else{f.b=Math.min(5,b+1);f.n=Date.now()+IV[f.b]*DAY}changed();next()};
  list();
  el.addEventListener('click',async e=>{const t=e.target.closest('[data-x],[data-r]');if(!t)return;if(t.dataset.r){if(cur&&flip)rate(+t.dataset.r);return}const x=t.dataset.x;
-  if(x==='close')el.remove();else if(x==='study'||x==='again')study();else if(x==='back'){cur=null;Q=[];tb.hidden=false;B.className='xb';list()}else if(x==='flip'){if(cur&&!flip){flip=true;showC()}}
+  if(x==='close')el.remove();else if(x==='quiz'){el.remove();qzOpen()}else if(x==='study'||x==='again')study();else if(x==='back'){cur=null;Q=[];tb.hidden=false;B.className='xb';list()}else if(x==='flip'){if(cur&&!flip){flip=true;showC()}}
   else if(x==='anki'){const C=inc();if(!C.length){toast('لا توجد بطاقات لتصديرها');return}const cl=t2=>String(t2||'').replace(/\t/g,' ').replace(/\r?\n/g,'<br>');saveFile(base()+' - بطاقات.txt',new Blob(['﻿#separator:tab\n#html:true\n'+C.map(c=>`${cl(c.q)}\t${cl(c.ans||'[الجزء المظلل في صفحة '+(c.a.page+1)+']')}\tصفحة_${c.a.page+1}`).join('\n')],{type:'text/plain;charset=utf-8'}))}
   else if(x==='pdf'){const C=inc();if(!C.length){toast('لا توجد بطاقات للطباعة');return}t.disabled=true;try{await fcPdf(C)}finally{t.disabled=false}}});
  el.addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'){e.stopPropagation();if(e.key==='Escape')el.focus();return}e.stopPropagation();if(e.key==='Escape'){if(cur){cur=null;Q=[];tb.hidden=false;B.className='xb';list()}else el.remove();return}
@@ -1807,7 +1912,127 @@ async function fcPdf(C){const D=mkDoc(),M=D.M,W=D.W,mid=W/2,fs=11.5;
   D.put('الإجابة',M+10,mid-10,y+5,{fs:7.5,color:'#9ca3af'});if(c.ans)D.put(c.ans,M+10,mid-10,y+18,{fs});else if(im){const s2=Math.min(1,cw/im.width,130/im.height);cx.drawImage(im,mid-10-im.width*s2,y+18,im.width*s2,im.height*s2)}
   D.y=y+h+8}
  await D.finish(base()+' - بطاقات المراجعة.pdf')}
-$('sumb').onclick=()=>sumOpen();$('fcb').onclick=()=>fcOpen();
+$('sumb').onclick=()=>sumOpen();$('rdb').onclick=rdOpen;$('qzb').onclick=()=>qzOpen();$('fcb').onclick=()=>fcOpen();
+/* ---------- OCR: text from scanned pages, on this device ---------- */
+const TJS='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/',OCR={w:null,db:null,v:0,run:null};
+async function ocrStore(){if(OCR.db&&OCR.db.key===S.key)return OCR.db;let v=null;try{v=await idbGet('ocr:'+S.key)}catch(e){}OCR.db={key:S.key,m:v&&typeof v==='object'&&!Array.isArray(v)?v:{}};return OCR.db}
+async function ocrGet(i){if(S.sample)return null;const d=await ocrStore();return d.m[blkKey(i)]||null}
+async function ocrWorker(){if(OCR.w)return OCR.w;if(!window.Tesseract)await loadScript(TJS+'tesseract.min.js');
+ OCR.w=await Tesseract.createWorker(['ara','eng'],1,{workerPath:TJS+'worker.min.js',corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1',logger:m=>{if(OCR.log)OCR.log(m)}});return OCR.w}
+async function ocrPage(i){const pg=await getPg(i);if(!pg)return[];const[W,H]=S.dims[i],k=Math.min(3.2,2600/Math.max(W,H)),cv=document.createElement('canvas');cv.width=Math.round(W*k);cv.height=Math.round(H*k);const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);
+ await pg.render({canvasContext:x,viewport:vpOf(pg,i,k)}).promise;const w=await ocrWorker(),{data}=await w.recognize(cv,{},{text:true,blocks:true,hocr:false,tsv:false});freeCanvas(cv);const out=[];
+ (data.blocks||[]).forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>{const ly=l.bbox.y0/k,lh=(l.bbox.y1-l.bbox.y0)/k;(l.words||[]).forEach(wd=>{const t=(wd.text||'').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim();if(!t||wd.confidence<40||!/[\p{L}\p{N}]/u.test(t))return;out.push({str:t,x:wd.bbox.x0/k,y:ly,w:(wd.bbox.x1-wd.bbox.x0)/k,h:lh})})})));
+ return out}
+function pageText(i){const T=S.text[i]||[],L=[];T.forEach(t=>{const cy=t.y+t.h/2;let l=L.find(l=>Math.abs(l.cy-cy)<Math.max(l.h,t.h)*.5);if(!l)L.push(l={cy,h:t.h,y0:t.y,y1:t.y+t.h,x0:t.x,x1:t.x+t.w});l.y0=Math.min(l.y0,t.y);l.y1=Math.max(l.y1,t.y+t.h);l.x0=Math.min(l.x0,t.x);l.x1=Math.max(l.x1,t.x+t.w)});
+ return L.sort((a,b)=>a.cy-b.cy).map(l=>({...l,t:joinLine(lineOf(T,l.cy,l.h))})).filter(l=>l.t)}
+async function ocrModal(){if(!S.pdf&&!S.pm.length){toast('افتح ملف PDF أولاً');return}if(OCR.run){toast('التعرف على النص يعمل الآن');return}closePop();
+ const m=modal(`<h3>التعرف على النص (OCR)</h3><p>يقرأ النص العربي والإنجليزي من الصفحات الممسوحة ضوئياً، فيصبح قابلاً للبحث والتظليل وبطاقات المراجعة والقراءة بالصوت. يجري على جهازك، ويُنزَّل نموذج اللغة (نحو 5 م.ب) في أول مرة فقط.</p>
+  <div class="opts"><label><input type="radio" name="ocrw" value="cur" checked> هذه الصفحة (${S.cur+1})</label><label><input type="radio" name="ocrw" value="all"> <span data-v="all">كل الصفحات التي لا تحوي نصاً</span></label></div>
+  <div class="ocrb" hidden><i></i></div><p data-v="st"></p>
+  <div class="row"><button class="btn" data-x="copy" hidden>نسخ النص</button><span class="sp"></span><button class="btn" data-x="close">إغلاق</button><button class="btn primary" data-x="go">ابدأ</button></div>`);
+ const q=sel=>m.querySelector(sel),st=q('[data-v=st]'),bar=q('.ocrb'),bi=q('.ocrb i');let need=null,done=[];
+ (async()=>{const n=[];for(let i=0;i<S.pm.length;i++){if(S.pm[i].blank)continue;const t=await ensureText(i);if(!t.length)n.push(i)}need=n;if(m.isConnected)q('[data-v=all]').textContent=`كل الصفحات التي لا تحوي نصاً (${n.length})`})();
+ m.addEventListener('click',async e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;
+  if(x==='close'){if(OCR.run)OCR.run.cancel=true;m.remove();return}
+  if(x==='copy'){copyText(done.map(i=>`— صفحة ${i+1} —\n`+pageText(i).map(l=>l.t).join('\n')).join('\n\n'));return}
+  if(x!=='go')return;const all=q('[name=ocrw]:checked').value==='all';
+  let list=all?need:[S.cur];if(all&&!list){st.textContent='جارٍ فحص الصفحات…';while(!need&&m.isConnected)await new Promise(r=>setTimeout(r,200));list=need}
+  if(!list||!list.length){st.textContent='كل الصفحات تحوي نصاً قابلاً للقراءة بالفعل.';return}
+  b.disabled=true;bar.hidden=false;const run=OCR.run={cancel:false};let k=0;const D=await ocrStore();
+  OCR.log=mm=>{if(!m.isConnected)return;if(/load|initializ/.test(mm.status||'')&&!/recogn/.test(mm.status)){st.textContent='جارٍ تنزيل نموذج اللغة وتجهيزه…'}else if(mm.status==='recognizing text'){bi.style.width=((k+(mm.progress||0))/list.length*100)+'%'}};
+  try{for(const i of list){if(run.cancel)break;st.textContent=`جارٍ قراءة صفحة ${i+1}${list.length>1?` (${k+1} من ${list.length})`:''}…`;const items=await ocrPage(i);if(run.cancel)break;
+    D.m[blkKey(i)]=items;const v=items.slice();v.ocr=1;S.text[i]=v;OCR.v++;done.push(i);k++;bi.style.width=(k/list.length*100)+'%';idbSet('ocr:'+S.key,D.m).catch(()=>{})}
+   const words=done.reduce((n,i)=>n+(S.text[i]||[]).length,0);
+   st.textContent=run.cancel?'أُوقف.':words?`تم: ${done.length} ${done.length===1?'صفحة':'صفحات'} · ${words} كلمة. يمكنك الآن البحث في النص وتظليله وتحويله إلى بطاقات أو الاستماع إليه.`:'لم يُعثر على نص واضح. جرّب صفحة أوضح أو بدقة مسح أعلى.';q('[data-x=copy]').hidden=!words}
+  catch(err){st.textContent='تعذّر تشغيل التعرف على النص: تأكد من الاتصال بالإنترنت في المرة الأولى لتنزيل نموذج اللغة.'}
+  finally{OCR.run=null;OCR.log=null;b.disabled=false}})}
+/* ---------- read aloud ---------- */
+const RD={on:false,state:'idle',page:0,chunks:{},cur:null,rate:+(ls.get('pdfann-rate')||1)||1,tts:undefined,gen:0,ws:false};
+(async()=>{try{return window.claude&&window.claude.use?await window.claude.use('tts'):null}catch(e){return null}})().then(t=>{RD.tts=t||null;if(t)t.onState(({state,reason})=>{RD.state=state;rdSync();if(state==='idle'&&reason!=='replaced'){if(reason==='completed'&&RD.on)rdNextPage(true);else if(reason!=='completed'){RD.cur=null;redrawAll()}}});if(t)t.onLine(({id})=>rdShow(id))}).catch(()=>{RD.tts=null});
+async function rdChunks(i){if(RD.chunks[i])return RD.chunks[i];await ensureText(i);const L=pageText(i),C=[];let c=null;
+ L.forEach(l=>{if(c&&l.y0-c.y1>(l.y1-l.y0)*1.3)c=null;if(!c)C.push(c={t:l.t,y0:l.y0,y1:l.y1,x0:l.x0,x1:l.x1});else{c.t+=' '+l.t;c.y1=Math.max(c.y1,l.y1);c.x0=Math.min(c.x0,l.x0);c.x1=Math.max(c.x1,l.x1)}if(c.t.length>140||/[.؟?!:؛]$/.test(l.t)||c.t.length>1600)c=null});
+ C.forEach((c,k)=>{c.id=i+':'+k;c.page=i;c.t=c.t.replace(/[.…_ـ]{3,}/g,' … ').replace(/\s+/g,' ').trim()});return RD.chunks[i]=C.filter(c=>/[\p{L}\p{N}]/u.test(c.t))}
+function rdShow(id){const[pg,k]=String(id).split(':').map(Number),c=(RD.chunks[pg]||[])[k];if(!c)return;const was=RD.cur&&RD.cur.page;RD.cur=c;RD.page=pg;
+ if(was!=null&&was!==pg)redraw(was,true);redraw(pg,true);rdSync();const p=S.pages[pg];if(!p)return;const v=$('viewer'),r=p.el.getBoundingClientRect(),vr=v.getBoundingClientRect(),top=r.top+c.y0*S.zoom,bot=r.top+c.y1*S.zoom;if(top<vr.top+40||bot>vr.bottom-90)v.scrollTop+=top-vr.top-v.clientHeight/3}
+function rdVoice(){const V=speechSynthesis.getVoices();return V.find(v=>/^ar/i.test(v.lang)&&/google|online|natural/i.test(v.name))||V.find(v=>/^ar/i.test(v.lang))||null}
+async function rdStart(i,fromY){RD.on=true;RD.gen++;const g=RD.gen;rdSync();let C=await rdChunks(i);if(g!==RD.gen)return;
+ if(fromY!=null){const k=C.findIndex(c=>c.y1>=fromY-2);C=k<0?[]:C.slice(k)}
+ if(!C.length){let j=i+1;while(j<S.pm.length&&!(await rdChunks(j)).length&&j<i+4)j++;if(j<S.pm.length&&(await rdChunks(j)).length){toast(`لا يوجد نص مقروء في صفحة ${i+1} · أبدأ من صفحة ${j+1}`);return rdStart(j)}
+  RD.on=false;rdSync();toast('لا يوجد نص مقروء في هذه الصفحة · إن كانت ممسوحة ضوئياً فاستخدم ⋯ ← التعرف على النص أولاً');return}
+ RD.page=i;RD.tail=i;rdShow(C[0].id);
+ if(RD.tts){try{await RD.tts.speak(C.slice(0,100).map(c=>({text:c.t.slice(0,2000),id:c.id,rate:RD.rate})))}catch(e){if(g!==RD.gen)return;if(e&&e.code==='not_granted'){RD.tts=null;RD.on=false;rdSync();toast('القراءة بالصوت متوقفة لهذه الصفحة من قائمة الأذونات')}else if(e&&e.code!=='stopped'){toast(e.code==='rate_limited'?'تجاوزتَ حد القراءة الآن · حاول بعد قليل':e.code==='no_gesture'?'اضغط ▶ لتبدأ القراءة':'تعذّرت القراءة بالصوت الآن')}}return}
+ if(!('speechSynthesis' in window)){RD.on=false;rdSync();toast('القراءة بالصوت غير متاحة في هذا المتصفح');return}
+ speechSynthesis.cancel();const vo=rdVoice();if(!vo&&!RD.warned){RD.warned=1;toast('لا يوجد صوت عربي مثبت في هذا الجهاز؛ قد تكون القراءة بصوت غير عربي. يمكنك تثبيت الصوت العربي من إعدادات الكلام في النظام')}
+ const say=k=>{if(g!==RD.gen)return;if(k>=C.length){rdNextPage(false);return}const u=new SpeechSynthesisUtterance(C[k].t);u.lang=vo?vo.lang:'ar-SA';if(vo)u.voice=vo;u.rate=RD.rate;u.onstart=()=>{RD.state='speaking';rdShow(C[k].id)};u.onend=()=>say(k+1);u.onerror=ev=>{if(ev.error!=='interrupted'&&ev.error!=='canceled')say(k+1)};speechSynthesis.speak(u)};RD.ws=true;RD.state='speaking';say(0)}
+async function rdNextPage(fromTts){if(!RD.on)return;const i=RD.page+1;if(i>=S.pm.length){rdStop(true);toast('انتهت القراءة');return}rdStart(i)}
+function rdStop(keep){RD.gen++;if(RD.tts)try{RD.tts.stop()}catch(e){}if('speechSynthesis' in window)speechSynthesis.cancel();RD.state='idle';const c=RD.cur;RD.cur=null;if(c)redraw(c.page,true);if(!keep)RD.on=false;rdSync()}
+function rdPause(){if(RD.tts){if(RD.state==='paused')RD.tts.resume();else RD.tts.pause();return}if(speechSynthesis.paused){speechSynthesis.resume();RD.state='speaking'}else{speechSynthesis.pause();RD.state='paused'}rdSync()}
+function rdOpen(){closePop();if(!S.pdf&&!S.pm.length){toast('افتح ملف PDF أولاً');return}RD.open=true;rdSync();if(!ls.get('pdfann-rdhint')){ls.set('pdfann-rdhint','1');toast('اضغط ▶ للقراءة من الصفحة الحالية · أو اختر أداة التصفّح ✋ وانقر على أي سطر لتبدأ منه')}}
+function rdSync(){let b=$('rdbar');if(!RD.open){if(b)b.remove();return}
+ if(!b){b=document.createElement('div');b.id='rdbar';b.setAttribute('role','toolbar');b.setAttribute('aria-label','القراءة بالصوت');
+  b.innerHTML=`<button data-r="play" aria-label="تشغيل"></button><button data-r="stop" aria-label="إيقاف">⏹</button><select data-r="rate" aria-label="السرعة">${[.75,.9,1,1.15,1.3,1.5].map(v=>`<option value="${v}">${v}×</option>`).join('')}</select><span class="rdt"></span><button data-r="x" aria-label="إغلاق شريط القراءة">✕</button>`;
+  b.onclick=e=>{const t=e.target.closest('button');if(!t)return;const r=t.dataset.r;if(r==='play'){if(RD.state==='speaking'||RD.state==='starting'||RD.state==='paused')rdPause();else rdStart(S.cur)}else if(r==='stop')rdStop();else if(r==='x'){rdStop();RD.open=false;rdSync()}};
+  b.querySelector('select').onchange=e=>{RD.rate=+e.target.value;ls.set('pdfann-rate',RD.rate);if(RD.tts&&RD.state!=='idle')try{RD.tts.setRate(RD.rate)}catch(_){}};document.body.appendChild(b)}
+ b.querySelector('select').value=String(RD.rate);const on=RD.state==='speaking'||RD.state==='starting';b.querySelector('[data-r=play]').textContent=on?'⏸':'▶';b.querySelector('[data-r=play]').setAttribute('aria-label',on?'إيقاف مؤقت':'تشغيل');
+ b.querySelector('.rdt').textContent=RD.cur?`صفحة ${RD.cur.page+1}: ${RD.cur.t}`:'القراءة بالصوت · انقر على سطر بأداة التصفّح ✋ لتبدأ منه'}
+/* ---------- interactive quiz from highlights & comments ---------- */
+const nrm=t=>String(t||'').normalize('NFKC').replace(/[ً-ٰٟـ]/g,'').replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim().toLowerCase();
+function sim(a,b){a=nrm(a);b=nrm(b);if(!a||!b)return 0;if(a===b)return 1;const m=a.length,n=b.length,d=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){let pv=d[0];d[0]=i;for(let j=1;j<=n;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,pv+(a[i-1]===b[j-1]?0:1));pv=t}}return 1-d[n]/Math.max(m,n)}
+const shuf=A=>A.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+const QT={mcq:'اختيار من متعدد',tf:'صح أو خطأ',type:'اكتب الإجابة'},AB='أبجد';
+async function qzPool(){const C=(await fcCards()).filter(c=>!(c.a.fc&&c.a.fc.off)&&c.ans&&c.ans.trim()&&c.q&&c.q.trim()).map(c=>({...c,ans:c.ans.trim().replace(/\s+/g,' '),q:c.q.trim()}));
+ const extra=new Map();for(const pg of new Set(C.map(c=>c.a.page))){await ensureText(pg);extra.set(pg,pageText(pg).map(l=>l.t.replace(/[.…_ـ]{3,}/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean))}
+ return{C,extra}}
+function qzDistract(c,pool,extra){const ans=c.ans,wn=ans.split(' ').length,out=[],ok=t=>t&&t.length<=Math.max(40,ans.length*2.2)&&sim(t,ans)<.6&&!out.some(o=>sim(o,t)>.8)&&!nrm(c.q).includes(nrm(t));
+ shuf(pool.filter(o=>o!==c).map(o=>o.ans)).sort((p,q)=>Math.abs(p.split(' ').length-wn)-Math.abs(q.split(' ').length-wn)).forEach(t=>{if(out.length<3&&ok(t))out.push(t)});
+ if(out.length<3){const lines=shuf((extra.get(c.a.page)||[]).filter(l=>!nrm(l).includes(nrm(ans))));for(const l of lines){const w=l.split(' ').filter(x=>/[\p{L}\p{N}]/u.test(x));if(w.length<wn)continue;const st=Math.floor(Math.random()*(w.length-wn+1)),t=w.slice(st,st+wn).join(' ');if(ok(t))out.push(t);if(out.length>=3)break}}
+ return out}
+function qzBuild(P,n,types){const{C,extra}=P,Q=[];shuf(C).slice(0,n).forEach(c=>{const ds=qzDistract(c,C,extra),cl=/……/.test(c.q),can=types.filter(t=>t==='mcq'?ds.length>=3:t==='tf'?cl&&ds.length>=1:true);const t=can.length?can[Math.floor(Math.random()*can.length)]:'type';
+  const q={c,t,q:c.q,ans:c.ans};if(t==='mcq'){q.opts=shuf([c.ans,...ds.slice(0,3)])}else if(t==='tf'){q.truth=Math.random()<.5;q.stmt=c.q.replace(/……/,'«'+(q.truth?c.ans:ds[0])+'»').replace(/……/g,'…')}Q.push(q)});return Q}
+async function qzOpen(){if(!S.pdf&&!S.pm.length){toast('افتح ملف PDF أولاً');return}commitEditor();closePop();
+ const el=xWin('اختبار تفاعلي','<b data-v="n"></b><span class="sp"></span><button data-x="setup">⚙︎ إعداد جديد</button>','<small>تُبنى الأسئلة من النص الذي ظلّلته ومن التعليقات وردودها، والإجابة الصحيحة هي النص المظلل</small><button class="btn" data-x="close">إغلاق</button>');
+ const B=el.querySelector('.xb'),head=el.querySelector('[data-v=n]');const P=await qzPool();if(!el.isConnected)return;
+ let types=JSON.parse(ls.get('pdfann-qzt')||'["mcq","tf","type"]'),count=+(ls.get('pdfann-qzn')||10),Q=[],k=0,score=0,answered=false,wrong=[];
+ const setup=()=>{B.className='xb';head.textContent=`${P.C.length} سؤالاً متاحاً`;
+  if(P.C.length<2){B.innerHTML='<div class="xempty">تحتاج إلى سؤالين على الأقل لبدء الاختبار.<br>ظلّل الإجابات المهمة في الملف بأداة <b>قلم التظليل</b> (مثل التعريفات والتواريخ والمصطلحات)، أو اكتب سؤالاً في <b>تعليق</b> والإجابة في الرد عليه.</div>';return}
+  B.innerHTML=`<div class="qset"><div class="row"><b>عدد الأسئلة</b><select data-q="n" class="mki" style="width:auto">${[5,10,20,0].map(v=>`<option value="${v}">${v||'كل الأسئلة ('+P.C.length+')'}</option>`).join('')}</select></div>
+   <div class="row"><b>نوع الأسئلة</b>${Object.entries(QT).map(([t,l])=>`<label><input type="checkbox" data-t="${t}" ${types.includes(t)?'checked':''}> ${l}</label>`).join('')}</div>
+   <div class="row"><button class="btn primary" data-x="start">▶ ابدأ الاختبار</button><button class="btn" data-x="print">طباعة ورقة الاختبار PDF</button></div>
+   <p style="margin:0;color:var(--mute);font-size:13px">صح أو خطأ يحتاج سؤالاً فيه فراغ، والاختيار من متعدد يحتاج إجابات أخرى تُستعمل بدائل؛ فإن لم تتوفر يتحول السؤال إلى «اكتب الإجابة».</p></div>`;
+  B.querySelector('[data-q=n]').value=String([5,10,20,0].includes(count)?count:10)};
+ const readSet=()=>{count=+B.querySelector('[data-q=n]').value;types=[...B.querySelectorAll('[data-t]:checked')].map(i=>i.dataset.t);if(!types.length)types=['type'];ls.set('pdfann-qzt',JSON.stringify(types));ls.set('pdfann-qzn',count)};
+ const start=src=>{Q=src||qzBuild(P,count||P.C.length,types);k=0;score=0;wrong=[];show()};
+ const show=()=>{answered=false;const q=Q[k];if(!q)return result();B.className='xb qz';head.textContent=`السؤال ${k+1} من ${Q.length} · النتيجة ${score}`;
+  B.innerHTML=`<div class="study" style="padding:0;background:none"><div class="pr"><span>${k+1} / ${Q.length}</span><span class="bar"><i style="width:${k/Q.length*100}%"></i></span><span>${QT[q.t]}</span></div></div>
+   <div class="qq" dir="auto"><small>صفحة ${q.c.a.page+1}${q.t==='tf'?' · هل هذه العبارة صحيحة؟':''}</small>${esc(q.t==='tf'?q.stmt:q.q).replace(/\n/g,'<br>')}</div>
+   ${q.t==='mcq'?`<div class="qopts">${q.opts.map((o,i)=>`<button data-o="${i}" dir="auto"><b>${AB[i]}</b><span>${esc(o)}</span></button>`).join('')}</div>`:q.t==='tf'?'<div class="qopts tf"><button data-o="1">✓ صح</button><button data-o="0">✗ خطأ</button></div>':'<div class="qin"><input dir="auto" placeholder="اكتب إجابتك" aria-label="إجابتك"><button class="btn primary" data-x="check">تحقق</button></div>'}
+   <div data-v="fb"></div>`;const inp=B.querySelector('.qin input');if(inp)setTimeout(()=>inp.focus(),30);else el.focus({preventScroll:true})};
+ const answer=(ok,given)=>{if(answered)return;answered=true;const q=Q[k];if(ok)score++;else wrong.push({...q,given});
+  if(q.t==='mcq')B.querySelectorAll('[data-o]').forEach(b=>{const o=q.opts[+b.dataset.o];if(o===q.ans)b.classList.add('ok');else if(o===given)b.classList.add('no')});
+  if(q.t==='tf')B.querySelectorAll('[data-o]').forEach(b=>{const v=b.dataset.o==='1';if(v===q.truth)b.classList.add('ok');else if(String(v)===String(given))b.classList.add('no')});
+  const fb=B.querySelector('[data-v=fb]');fb.innerHTML=`<div class="qfb ${ok?'ok':'no'}" dir="auto">${ok?'✓ إجابة صحيحة':'✗ إجابة غير صحيحة'}${q.t!=='mcq'||!ok?`<br><b>الإجابة:</b> ${esc(q.ans)}`:''}</div><div class="row" style="margin-top:10px"><span class="sp"></span><button class="btn primary" data-x="next">${k+1<Q.length?'السؤال التالي ←':'عرض النتيجة'}</button></div>`;
+  head.textContent=`السؤال ${k+1} من ${Q.length} · النتيجة ${score}`;el.focus({preventScroll:true})};
+ const result=()=>{B.className='xb qz';const pc=Math.round(score/Q.length*100);head.textContent='النتيجة';
+  B.innerHTML=`<div class="qres"><div class="big" dir="ltr">${score} / ${Q.length}</div><div>${pc}% · ${pc>=90?'ممتاز! 🎉':pc>=75?'جيد جداً 👏':pc>=50?'جيد، راجع الأسئلة التي أخطأت فيها':'تحتاج إلى مراجعة أكثر 💪'}</div>
+   <div class="row" style="justify-content:center;margin-top:8px">${wrong.length?'<button class="btn primary" data-x="redo">أعد الأسئلة الخاطئة فقط</button>':''}<button class="btn" data-x="new">اختبار جديد</button><button class="btn" data-x="setup">تغيير الإعداد</button></div></div>
+   ${wrong.length?'<b>الأسئلة التي أخطأت فيها</b><div class="qmis">'+wrong.map(w=>`<div dir="auto">${esc(w.t==='tf'?w.stmt:w.q)}<br><small>إجابتك: ${esc(w.t==='tf'?(w.given?'صح':'خطأ'):w.given||'—')}</small><br><b>الصحيح:</b> ${esc(w.t==='tf'?(w.truth?'صح':'خطأ')+' · '+w.ans:w.ans)} <small>· صفحة ${w.c.a.page+1}</small></div>`).join('')+'</div>':''}`};
+ setup();
+ el.addEventListener('click',async e=>{const t=e.target.closest('[data-x],[data-o]');if(!t)return;
+  if(t.dataset.o!=null){const q=Q[k];if(!q||answered)return;if(q.t==='mcq'){const g=q.opts[+t.dataset.o];answer(g===q.ans,g)}else{const v=t.dataset.o==='1';answer(v===q.truth,v)}return}
+  const x=t.dataset.x;if(x==='close')el.remove();else if(x==='setup')setup();else if(x==='start'){readSet();start()}else if(x==='new')start();else if(x==='redo')start(shuf(wrong.map(w=>({...w,given:undefined}))));else if(x==='next'){k++;show()}
+  else if(x==='check'){const v=B.querySelector('.qin input').value;if(!v.trim())return;const q=Q[k],s2=sim(v,q.ans);answer(s2>=(nrm(q.ans).length>15?.75:.85),v.trim())}
+  else if(x==='print'){readSet();t.disabled=true;try{await qzPdf(qzBuild(P,count||P.C.length,types))}finally{t.disabled=false}}});
+ el.addEventListener('keydown',e=>{const tg=e.target.tagName;if(tg==='INPUT'&&e.key==='Enter'&&!answered){e.preventDefault();e.stopPropagation();B.querySelector('[data-x=check]').click();return}
+  if(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA'){e.stopPropagation();return}e.stopPropagation();if(e.key==='Escape'){e.preventDefault();el.remove();return}
+  const q=Q[k];if(!q||B.className.indexOf('qz')<0)return;if(answered&&e.key==='Enter'){e.preventDefault();k++;show();return}
+  if(!answered&&/^[1-4]$/.test(e.key)){const b=B.querySelector(q.t==='tf'?`[data-o="${e.key==='1'?1:0}"]`:`[data-o="${+e.key-1}"]`);if(b)b.click()}})}
+async function qzPdf(Q){if(!Q.length){toast('لا توجد أسئلة');return}const D=mkDoc(),M=D.M,W=D.W;
+ D.para('اختبار: '+base(),{fs:18,fw:700,after:2});D.para('الاسم: ...............................     التاريخ: ....................     الدرجة: ......... / '+Q.length,{fs:10.5,color:'#374151',after:6});D.rule('#c8102e');
+ Q.forEach((q,i)=>{D.ensure(70);D.y+=4;D.para(`${i+1}. ${q.t==='tf'?'ضع (✓) أو (✗): '+q.stmt:q.q}`,{fs:12,fw:600,after:3});
+  if(q.t==='mcq')q.opts.forEach((o,j)=>D.para(`(${AB[j]})  ${o}`,{fs:11.5,x1:W-M-16,after:1}));else if(q.t==='tf')D.para('(    )',{fs:12,x1:W-M-16});else{D.ensure(24);D.y+=10;D.rule('#9ca3af',[2,3])}D.y+=4});
+ D.page();D.para('مفتاح الإجابات',{fs:16,fw:700,after:6});D.rule('#c8102e');
+ Q.forEach((q,i)=>D.para(`${i+1}. ${q.t==='mcq'?'('+AB[q.opts.indexOf(q.ans)]+') ':''}${q.t==='tf'?(q.truth?'✓ صح':'✗ خطأ')+' — ':''}${q.ans}   · صفحة ${q.c.a.page+1}`,{fs:11,after:2}));
+ await D.finish(base()+' - اختبار.pdf')}
 function jump(a){const pin=document.querySelector(`.pin[data-id="${a.id}"]`);if(!pin)return;pin.scrollIntoView({block:'center',behavior:'smooth'});pin.classList.remove('flash');void pin.offsetWidth;pin.classList.add('flash')}
 
 /* ---------- keyboard ---------- */
@@ -1832,7 +2057,7 @@ async function saveFile(fn,data){
 }
 function base(){return S.name.replace(/\.pdf$/i,'')}
 function exportJSON(){if(!S.anns.length){toast('لا توجد علامات لتصديرها');return}saveFile(base()+'-comments.json',new Blob([JSON.stringify({app:'pdf-annotator',version:2,file:S.name,pages:S.dims.length,exported:new Date().toISOString(),anns:S.anns},null,1)],{type:'application/json'}))}
-const TYPES=['pen','hl','text','note','rect','ellipse','line','arrow','stamp','img','mark','shape','table'];
+const TYPES=['pen','hl','text','note','rect','ellipse','line','arrow','stamp','img','mark','shape','table','audio'];
 async function importJSON(f){
  try{const j=JSON.parse(await f.text());const arr=Array.isArray(j)?j:j.anns;if(!Array.isArray(arr))throw 0;
   const ok=arr.filter(a=>a&&TYPES.includes(a.type)&&Number.isInteger(a.page)&&a.page>=0&&a.page<S.dims.length&&(a.type!=='img'||/^data:image\//.test(a.src||''))&&(a.type!=='table'||(Array.isArray(a.rows)&&a.rows.length&&a.rows.every(r=>Array.isArray(r)&&r.length===a.rows[0].length)&&a.w>0&&a.h>0))).map(a=>normalize({...a,id:uid(),color:/^#[0-9a-f]{6}$/i.test(a.color)?a.color:'#c8102e'}));
@@ -1917,6 +2142,8 @@ async function save(){
      st.set(PDFName.of('State'),PDFString.of('Completed'));st.set(PDFName.of('StateModel'),PDFString.of('Review'));add(doc.context.register(st))}
    });
   }
+  {let n=0;for(const a of S.anns){if(a.type!=='audio'||!a.src||a.page>=S.pm.length||(only&&!only.has(a.page)))continue;try{const m=/^data:([^;,]+)/.exec(a.src),mt=m?m[1]:'audio/webm',by=await(await fetch(a.src)).arrayBuffer();
+   await doc.attach(new Uint8Array(by),`صوت ${++n} - صفحة ${a.page+1}.${auExt(mt)}`,{mimeType:mt,description:(a.text||'ملاحظة صوتية')+' · '+a.author+' · '+fmtDur(a.dur),creationDate:new Date(a.time||Date.now())})}catch(e){}}}
   const lv=S.cmp;S.cmp=null;let st=null;if(lv)st=await shrinkDoc(doc,lv,(k,n)=>{btn.textContent=`جارٍ الضغط… ${k}/${n}`});
   btn.textContent='جارٍ الحفظ…';await new Promise(r=>setTimeout(r));
   const out=await doc.save();
