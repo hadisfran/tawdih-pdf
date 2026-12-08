@@ -712,8 +712,9 @@ function mmLayout(m){
   list.forEach(c=>{const q=c._m,col=colOf(c),me={n:c,x:(side>0?par.x+par.w+HG:par.x-HG-q.w)+(+c.dx||0),y:y+c._sh/2-q.h/2+(+c.dy||0),w:q.w,h:q.h,d,c:col,side,lines:q.lines,f:q.f,fs:q.fs};N.push(me);E.push([par,me]);stack(c.k,me,side,k=>k.c||col,d+1);y+=c._sh+VG})};
  const top=c=>c.c||MMC[ks.indexOf(c)%MMC.length];stack(Rt,root,1,top,1);stack(Lt,root,-1,top,1);
  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;N.forEach(b=>{x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.w);y1=Math.max(y1,b.y+b.h)});
- (m.ink||[]).forEach(k=>{const h=(k.w||3)/2;k.p.forEach(([x,y])=>{x0=Math.min(x0,x-h);y0=Math.min(y0,y-h);x1=Math.max(x1,x+h);y1=Math.max(y1,y+h)})});
- return{N,E,bb:[x0,y0,x1,y1],ink:m.ink||[]}}
+ const INKS=(m.ink||[]).slice();N.forEach(b=>(b.n.ink||[]).forEach(k=>INKS.push({c:k.c,w:k.w,a:k.a,p:k.p.map(([x,y])=>[x+b.x,y+b.y]),_src:k,_b:b})));
+ INKS.forEach(k=>{const h=(k.w||3)/2;k.p.forEach(([x,y])=>{x0=Math.min(x0,x-h);y0=Math.min(y0,y-h);x1=Math.max(x1,x+h);y1=Math.max(y1,y+h)})});
+ return{N,E,bb:[x0,y0,x1,y1],ink:INKS}}
 function mmDraw(ctx,L,sel,hot,drag){
  L.E.forEach(([a,b])=>{const sd=b.x+b.w/2>=a.x+a.w/2?1:-1,ax=a.d===0?a.x+a.w/2+(sd>0?a.w*.32:-a.w*.32):sd>0?a.x+a.w:a.x,ay=a.y+a.h/2,bx=sd>0?b.x:b.x+b.w,by=b.y+b.h/2,mx=(ax+bx)/2;
   ctx.strokeStyle=b.c;ctx.lineWidth=b.d===1?4.5:b.d===2?2.6:1.7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(ax,ay);ctx.bezierCurveTo(mx,ay,mx,by,bx,by);ctx.stroke()});
@@ -775,7 +776,7 @@ function mmOpen(ann){if(!S.pdf&&!S.pm.length){toast('افتح ملف PDF أول�
   if(k==='text'){const t=modal(`<h3>الخريطة من نص</h3><p>اكتب كل فكرة في سطر. السطر الأول هو الفكرة الرئيسية، وأزِح الفروع بمسافتين أو ابدأها بشرطة (-)؛ كل إزاحة إضافية فرع أعمق.</p><textarea class="mmtxt" dir="rtl"></textarea><div class="row"><span class="sp"></span><button class="btn" data-a="cancel">إلغاء</button><button class="btn primary" data-a="ok">إنشاء الخريطة</button></div>`);
    const ta=t.querySelector('textarea');ta.value=mmOutline(m.root);t.style.zIndex=70;setTimeout(()=>ta.focus(),30);
    ta.onkeydown=e=>{e.stopPropagation();if(e.key==='Tab'){e.preventDefault();const a=ta.selectionStart,b=ta.selectionEnd;ta.setRangeText('  ',a,b,'end')}};
-   t.onclick=e=>{const a=e.target.dataset.a;if(a==='cancel')t.remove();if(a==='ok'){const nm=mmParse(ta.value);if(!nm){toast('اكتب فكرة واحدة على الأقل');return}push();nm.lay=m.lay;if(m.ink)nm.ink=m.ink;m=nm;sel=m.root;t.remove();render()}};return}
+   t.onclick=e=>{const a=e.target.dataset.a;if(a==='cancel')t.remove();if(a==='ok'){const nm=mmParse(ta.value);if(!nm){toast('اكتب فكرة واحدة على الأقل');return}push();nm.lay=m.lay;if(L.ink.length)nm.ink=L.ink.map(k=>({c:k.c,w:k.w,a:k.a,p:k.p.map(q=>[+q[0].toFixed(1),+q[1].toFixed(1)])}));m=nm;sel=m.root;t.remove();render()}};return}
   if(k==='cancel'){close();return}
   if(k==='ins'||k==='page'||k==='save')finish(k)};
  const close=()=>{el.remove();removeEventListener('resize',render)};
@@ -787,7 +788,10 @@ function mmOpen(ann){if(!S.pdf&&!S.pm.length){toast('افتح ملف PDF أول�
   const[W,H]=S.dims[i],f=Math.min(1,W*.9/r.w,H*.85/r.h);Object.assign(a,{page:i,w:r.w*f,h:r.h*f,x:(W-r.w*f)/2,y:(H-r.h*f)/2});snap();S.anns.push(a);S.sel=a.id;S.tool='select';close();redraw(i);syncBar();toast('أُدرجت الخريطة · اسحبها لنقلها ومن الزاوية لتكبيرها · انقر عليها مرتين لتعديلها')};
  let IK=null;
  const segD=(px,py,[ax,ay],[bx,by])=>{const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/l)):0;return Math.hypot(px-ax-t*dx,py-ay-t*dy)};
- const inkErase=(x,y)=>{const ink=m.ink||[],tol=10/K;const i=ink.findIndex(k=>k.p.length===1?Math.hypot(x-k.p[0][0],y-k.p[0][1])<tol+k.w/2:k.p.some((q,j)=>j&&segD(x,y,k.p[j-1],q)<tol+k.w/2));if(i<0)return;if(!IK.pushed){push();IK.pushed=1}ink.splice(i,1);render(true)};
+ const inkErase=(x,y)=>{const ink=L.ink||[],tol=10/K;const i=ink.findIndex(k=>k.p.length===1?Math.hypot(x-k.p[0][0],y-k.p[0][1])<tol+k.w/2:k.p.some((q,j)=>j&&segD(x,y,k.p[j-1],q)<tol+k.w/2));if(i<0)return;if(!IK.pushed){push();IK.pushed=1}const k=ink[i];if(k._b){const a=k._b.n.ink;a.splice(a.indexOf(k._src),1);if(!a.length)delete k._b.n.ink}else m.ink.splice(m.ink.indexOf(k),1);render(true)};
+ const inkAnchor=k=>{const xs=k.p.map(q=>q[0]),ys=k.p.map(q=>q[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2,M=34;let best=null,bd=1e9;
+  L.N.forEach(b=>{if(cx<b.x-M||cx>b.x+b.w+M||cy<b.y-M||cy>b.y+b.h+M)return;const d=Math.hypot(cx-(b.x+b.w/2),cy-(b.y+b.h/2));if(d<bd){bd=d;best=b}});
+  if(!best)return;m.ink.splice(m.ink.indexOf(k),1);if(!m.ink.length)delete m.ink;k.p=k.p.map(([x,y])=>[+(x-best.x).toFixed(1),+(y-best.y).toFixed(1)]);(best.n.ink=best.n.ink||[]).push(k)};
  const inkDown=e=>{const[x,y]=mpt(e);IK={id:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();
   if(INK.t==='er'){inkErase(x,y);return}push();m.ink=m.ink||[];const hl=INK.t==='hl';IK.k={c:INK.c,w:hl?16:3.2,a:hl?.35:1,p:[[+x.toFixed(1),+y.toFixed(1)]]};m.ink.push(IK.k);render(true)};
  const inkMove=e=>{const[x,y]=mpt(e);if(INK.t==='er'){inkErase(x,y);return}const p=IK.k.p,l=p[p.length-1];if(Math.hypot(x-l[0],y-l[1])<1.5/K)return;p.push([+x.toFixed(1),+y.toFixed(1)]);render(true)};
@@ -801,7 +805,7 @@ function mmOpen(ann){if(!S.pdf&&!S.pm.length){toast('افتح ملف PDF أول�
   if(!DG.on){if(Math.hypot(ddx,ddy)<6||DG.b.n===m.root)return;push();DG.on=true;const n=DG.b.n;DG.n=n;DG.sub=subOf(n);DG.dx=+n.dx||0;DG.dy=+n.dy||0;sel=n;cv.style.cursor='grabbing'}
   const n=DG.n;n.dx=DG.dx+ddx/K;n.dy=DG.dy+ddy/K;const [x,y]=mpt(e),t=hit(x,y,DG.sub);DG.hot=t&&t.n!==mmParent(m.root,n)?t.n:null;render(true);
   const r=box.getBoundingClientRect(),E=36;if(e.clientX<r.left+E)box.scrollLeft-=12;else if(e.clientX>r.right-E)box.scrollLeft+=12;if(e.clientY<r.top+E)box.scrollTop-=12;else if(e.clientY>r.bottom-E)box.scrollTop+=12});
- const up=e=>{if(IK&&IK.id===e.pointerId){IK=null;render();return}if(!DG||DG.id!==e.pointerId)return;const g=DG;DG=null;cv.style.cursor='';
+ const up=e=>{if(IK&&IK.id===e.pointerId){const k=IK.k;IK=null;if(k)inkAnchor(k);render();return}if(!DG||DG.id!==e.pointerId)return;const g=DG;DG=null;cv.style.cursor='';
   if(e.type==='pointercancel'){if(g.on)act('undo');return}
   if(!g.on){if(g.b){sel=g.b.n;render();if(!coarse)focusText(true)}return}
   const n=g.n,p=mmParent(m.root,n);
