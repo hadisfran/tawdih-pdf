@@ -1513,11 +1513,13 @@ function track(){
 }
 /* ---------- back from a mind-map page ---------- */
 const BK={i:-1,f:0,e:null};
-const mmOn=i=>S.anns.some(a=>a.mm&&a.page===i);
+const mmOn=i=>!!(S.pm[i]&&S.pm[i].blank)&&S.anns.some(a=>a.mm&&a.page===i);
 function bkIdx(){if(BK.e){const k=S.pm.indexOf(BK.e);if(k>=0)return k}return BK.i>=0&&BK.i<S.pages.length?BK.i:-1}
-function bkNote(){const b0=$('bkbtn');if(!S.pages.length||!S.pages[S.cur]){if(b0)b0.hidden=true;return}const i=S.cur,here=mmOn(i);
+function mmView(){const v=$('viewer'),t=v.scrollTop,bt=t+v.clientHeight,seen=new Set();for(const a of S.anns){if(!a.mm||seen.has(a.page)||!mmOn(a.page))continue;seen.add(a.page);const p=S.pages[a.page];if(!p)continue;const e=p.el,vis=Math.min(bt,e.offsetTop+e.offsetHeight)-Math.max(t,e.offsetTop);if(vis>0&&vis>=Math.min(v.clientHeight*.35,e.offsetHeight*.6))return a.page}return -1}
+function bkNote(){const b0=$('bkbtn');if(!S.pages.length||!S.pages[S.cur]){if(b0)b0.hidden=true;return}const mv=mmOn(S.cur)?S.cur:mmView(),here=mv>=0,i=here?mv:S.cur;
  if(!here){const v=$('viewer'),el=S.pages[i].el;BK.i=i;BK.f=Math.max(0,Math.min(1,(v.scrollTop-el.offsetTop)/Math.max(1,el.offsetHeight)));BK.e=S.pm[i]||null}
- const k=bkIdx(),on=here&&k>=0&&k!==i&&!mmOn(k);let b=b0;
+ let k=bkIdx();if(here&&(k<0||mmOn(k))){k=-1;for(let j=i-1;j>=0;j--)if(!mmOn(j)){k=j;break}if(k<0)for(let j=i+1;j<S.pages.length;j++)if(!mmOn(j)){k=j;break}if(k>=0){BK.i=k;BK.f=0;BK.e=S.pm[k]||null}}
+ const on=here&&k>=0&&k!==i&&k!==S.cur;let b=b0;
  if(!on){if(b)b.hidden=true;return}
  if(!b){b=document.createElement('button');b.id='bkbtn';b.onclick=bkGo;document.body.appendChild(b)}
  if(b.dataset.k!=k){b.dataset.k=k;b.innerHTML=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l5 5-5 5"/><path d="M20 10H10a6 6 0 0 0 0 12h2"/></svg><i>${k+1}</i>`;b.title=b.ariaLabel=`رجوع إلى المستند · صفحة ${k+1}`;b.setAttribute('aria-label',b.title)}b.hidden=false;bkPos(b)}
