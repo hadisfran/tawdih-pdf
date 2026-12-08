@@ -216,6 +216,12 @@ header{gap:6px;padding-bottom:6px}
 .mmcv canvas{display:block;margin:auto;cursor:grab;touch-action:none}
 .mmft{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid var(--line)}
 .mmft small{color:var(--mute);flex:1 1 200px}
+/* compact mind-map editor */
+#mmed .win{grid-template-rows:auto 1fr auto;position:relative}#mmed .win h3{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);padding:0}
+#mmed .mmtb{gap:4px;padding:5px 8px}#mmed .mmtb button,#mmed .mmtb select{height:30px;padding:0 8px;font-size:13px;border-radius:7px}#mmed .mmtb [data-m=up],#mmed .mmtb [data-m=dn],#mmed .mmtb [data-m=del],#mmed .mmtb [data-m=auto],#mmed .mmtb [data-m=undo]{min-width:30px;padding:0 6px}
+#mmed .mmtb .mmt{flex:1 1 150px;min-width:110px;height:30px;font-size:15px}#mmed .mmtb .sw{width:20px;height:20px;min-width:0;padding:0}#mmed .mmtb .sp{flex:0 1 6px}
+#mmed .mmft{gap:6px;padding:5px 8px}#mmed .mmft .btn{height:32px;padding:0 12px;font-size:14px}#mmed .mmft small{font-size:11px;line-height:1.35}
+@media(max-width:700px){#mmed .mmft small{display:none}}
 .mmtxt{width:100%;min-height:220px;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:16px;background:var(--soft);color:var(--ink)}
 #bkbtn{position:fixed;z-index:31;width:44px;height:44px;border:0;border-radius:50%;background:var(--ink);color:var(--bar);padding:0;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;opacity:.9;transition:opacity .15s,transform .15s}#bkbtn:hover{opacity:1;transform:scale(1.08)}#bkbtn[hidden]{display:none}#bkbtn i{position:absolute;top:-5px;inset-inline-end:-5px;min-width:18px;height:18px;border-radius:9px;background:var(--bar);color:var(--ink);font:700 11px/18px system-ui,sans-serif;font-style:normal;padding:0 4px;box-shadow:0 0 0 1.5px var(--ink)}
 #mmbar{position:fixed;left:50%;transform:translateX(-50%);z-index:31;display:flex;gap:6px;align-items:center;background:var(--bar);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:5px 6px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-width:calc(100vw - 32px)}
@@ -735,9 +741,9 @@ function mmOpen(ann){if(!S.pdf&&!S.pm.length){toast('افتح ملف PDF أول�
  let m=ann?JSON.parse(JSON.stringify(ann.mm)):mmNew(),sel=m.root,L=null,K=1,hist=[];
  const el=document.createElement('div');el.id='mmed';
  el.innerHTML=`<div class="win" role="dialog" aria-modal="true" aria-label="خريطة ذهنية"><h3>${ann?'تعديل الخريطة الذهنية':'خريطة ذهنية جديدة'}</h3>
-  <div class="mmtb"><input class="mmt" aria-label="نص الفكرة" placeholder="اكتب نص الفكرة المحددة"><button data-m="child" title="إضافة فرع تحت المحدد (Tab)">＋ فرع</button><button data-m="sib" title="إضافة فكرة بجانبها (Enter)">＋ فكرة مجاورة</button><button data-m="up" title="نقل لأعلى">▲</button><button data-m="dn" title="نقل لأسفل">▼</button><button data-m="del" title="حذف الفكرة وفروعها">🗑 حذف</button>
+  <div class="mmtb"><input class="mmt" aria-label="نص الفكرة" placeholder="اكتب نص الفكرة المحددة"><button data-m="child" title="إضافة فرع تحت المحدد (Tab)">＋ فرع</button><button data-m="sib" title="إضافة فكرة بجانبها (Enter)">＋ مجاورة</button><button data-m="up" title="نقل لأعلى">▲</button><button data-m="dn" title="نقل لأسفل">▼</button><button data-m="del" title="حذف الفكرة وفروعها" aria-label="حذف الفكرة وفروعها">🗑</button>
    <span class="sp"></span>${MMC.map(c=>`<button class="sw" data-c="${c}" style="background:${c}" aria-label="لون الفرع ${c}"></button>`).join('')}<button data-c="" title="لون تلقائي">تلقائي</button>
-   <select data-m="lay" aria-label="شكل الخريطة"><option value="two">الفروع على الجانبين</option><option value="left">الفروع إلى اليسار</option><option value="right">الفروع إلى اليمين</option></select><button data-m="text">📝 من نص</button><button data-m="auto" title="إلغاء التحريك اليدوي وإعادة الترتيب التلقائي">↺ ترتيب تلقائي</button><button data-m="undo" title="تراجع (Ctrl+Z)">↶</button></div>
+   <select data-m="lay" aria-label="شكل الخريطة"><option value="two">على الجانبين</option><option value="left">إلى اليسار</option><option value="right">إلى اليمين</option></select><button data-m="text" title="إنشاء الخريطة من نص">📝 نص</button><button data-m="auto" title="ترتيب تلقائي: إلغاء التحريك اليدوي" aria-label="ترتيب تلقائي">↺</button><button data-m="undo" title="تراجع (Ctrl+Z)">↶</button></div>
   <div class="mmcv"><canvas></canvas></div>
   <div class="mmft"><small>انقر على فكرة لتحديدها · اسحبها لتحريكها مع فروعها، أو أفلتها فوق فكرة أخرى لتصبح فرعاً منها · Tab فرع جديد · Enter فكرة مجاورة</small><button class="btn" data-m="cancel">إلغاء</button>${ann?'<button class="btn primary" data-m="save">حفظ التعديلات</button>':'<button class="btn" data-m="page">إدراج في صفحة جديدة</button><button class="btn primary" data-m="ins">إدراج في هذه الصفحة</button>'}</div></div>`;
  document.body.appendChild(el);
