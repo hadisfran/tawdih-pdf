@@ -219,7 +219,7 @@ header{gap:6px;padding-bottom:6px}
 /* compact mind-map editor */
 #mmed .win{grid-template-rows:auto 1fr auto;position:relative}#mmed .win h3{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);padding:0}
 #mmed .mmtb{gap:4px;padding:5px 8px}#mmed .mmtb button,#mmed .mmtb select{height:30px;padding:0 8px;font-size:13px;border-radius:7px}#mmed .mmtb [data-m=up],#mmed .mmtb [data-m=dn],#mmed .mmtb [data-m=del],#mmed .mmtb [data-m=auto],#mmed .mmtb [data-m=undo]{min-width:30px;padding:0 6px}
-#mmed .mmtb .mmt{flex:1 1 150px;min-width:110px;height:30px;font-size:15px}#mmed .mmtb .sw{width:20px;height:20px;min-width:0;padding:0}#mmed .mmtb .sp{flex:0 1 6px}
+#mmed .mmtb .mmt{flex:1 1 150px;min-width:110px;height:30px;font-size:15px}#mmed .mmtb .sw{width:20px;height:20px;min-width:0;padding:0}#mmed .mmtb .sp{flex:0 1 6px}.mmsep{width:1px;height:20px;background:var(--line);margin:0 1px}#mmed .mmtb{gap:3px}#mmed .mmtb .mmt{flex:1 1 100px;min-width:84px}#mmed .mmtb button,#mmed .mmtb select{padding:0 6px}#mmed .mmtb .sw{width:19px;height:19px}#mmed .mmtb .sp{flex:0 0 2px}#mmed .mmtb .mmink{min-width:30px;padding:0 5px}#mmed .mmtb .mmink[aria-pressed=true]{background:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--bar)}
 #mmed .mmft{gap:6px;padding:5px 8px}#mmed .mmft .btn{height:32px;padding:0 12px;font-size:14px}#mmed .mmft small{font-size:11px;line-height:1.35}
 @media(max-width:700px){#mmed .mmft small{display:none}}
 .mmtxt{width:100%;min-height:220px;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:16px;background:var(--soft);color:var(--ink)}
@@ -712,7 +712,8 @@ function mmLayout(m){
   list.forEach(c=>{const q=c._m,col=colOf(c),me={n:c,x:(side>0?par.x+par.w+HG:par.x-HG-q.w)+(+c.dx||0),y:y+c._sh/2-q.h/2+(+c.dy||0),w:q.w,h:q.h,d,c:col,side,lines:q.lines,f:q.f,fs:q.fs};N.push(me);E.push([par,me]);stack(c.k,me,side,k=>k.c||col,d+1);y+=c._sh+VG})};
  const top=c=>c.c||MMC[ks.indexOf(c)%MMC.length];stack(Rt,root,1,top,1);stack(Lt,root,-1,top,1);
  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;N.forEach(b=>{x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.w);y1=Math.max(y1,b.y+b.h)});
- return{N,E,bb:[x0,y0,x1,y1]}}
+ (m.ink||[]).forEach(k=>{const h=(k.w||3)/2;k.p.forEach(([x,y])=>{x0=Math.min(x0,x-h);y0=Math.min(y0,y-h);x1=Math.max(x1,x+h);y1=Math.max(y1,y+h)})});
+ return{N,E,bb:[x0,y0,x1,y1],ink:m.ink||[]}}
 function mmDraw(ctx,L,sel,hot,drag){
  L.E.forEach(([a,b])=>{const sd=b.x+b.w/2>=a.x+a.w/2?1:-1,ax=a.d===0?a.x+a.w/2+(sd>0?a.w*.32:-a.w*.32):sd>0?a.x+a.w:a.x,ay=a.y+a.h/2,bx=sd>0?b.x:b.x+b.w,by=b.y+b.h/2,mx=(ax+bx)/2;
   ctx.strokeStyle=b.c;ctx.lineWidth=b.d===1?4.5:b.d===2?2.6:1.7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(ax,ay);ctx.bezierCurveTo(mx,ay,mx,by,bx,by);ctx.stroke()});
@@ -724,7 +725,9 @@ function mmDraw(ctx,L,sel,hot,drag){
   if(drag&&drag.has(b.n))ctx.globalAlpha=.85;
   if(hot&&b.n===hot){ctx.setLineDash([]);ctx.strokeStyle='#16a34a';ctx.lineWidth=3.5;rr(ctx,b.x-6,b.y-6,b.w+12,b.h+12,r+5);ctx.stroke()}
   if(sel&&b.n===sel){ctx.setLineDash([5,4]);ctx.strokeStyle='#111';ctx.lineWidth=2;rr(ctx,b.x-5,b.y-5,b.w+10,b.h+10,r+4);ctx.stroke()}
-  ctx.restore()})}
+  ctx.restore()});
+ (L.ink||[]).forEach(k=>{if(!k.p.length)return;ctx.save();ctx.globalAlpha=k.a||1;ctx.strokeStyle=ctx.fillStyle=k.c;ctx.lineWidth=k.w;ctx.lineCap=ctx.lineJoin='round';ctx.setLineDash([]);
+  if(k.p.length===1){ctx.beginPath();ctx.arc(k.p[0][0],k.p[0][1],k.w/2,0,7);ctx.fill()}else{ctx.beginPath();ctx.moveTo(k.p[0][0],k.p[0][1]);for(let i=1;i<k.p.length-1;i++){const[a,b]=k.p[i],[c,d]=k.p[i+1];ctx.quadraticCurveTo(a,b,(a+c)/2,(b+d)/2)}const z=k.p[k.p.length-1];ctx.lineTo(z[0],z[1]);ctx.stroke()}ctx.restore()})}
 function mmRender(m,k){const L=mmLayout(m),pad=18,[x0,y0,x1,y1]=L.bb,w=x1-x0+pad*2,h=y1-y0+pad*2;k=Math.min(k,4200/Math.max(w,h));
  const c=document.createElement('canvas');c.width=Math.ceil(w*k);c.height=Math.ceil(h*k);const x=c.getContext('2d');x.scale(k,k);x.translate(pad-x0,pad-y0);mmDraw(x,L,null);
  const src=c.toDataURL('image/png');freeCanvas(c);return{src,w,h}}
@@ -743,7 +746,7 @@ function mmOpen(ann){if(!S.pdf&&!S.pm.length){toast('افتح ملف PDF أول�
  el.innerHTML=`<div class="win" role="dialog" aria-modal="true" aria-label="خريطة ذهنية"><h3>${ann?'تعديل الخريطة الذهنية':'خريطة ذهنية جديدة'}</h3>
   <div class="mmtb"><input class="mmt" aria-label="نص الفكرة" placeholder="اكتب نص الفكرة المحددة"><button data-m="child" title="إضافة فرع تحت المحدد (Tab)">＋ فرع</button><button data-m="sib" title="إضافة فكرة بجانبها (Enter)">＋ مجاورة</button><button data-m="up" title="نقل لأعلى">▲</button><button data-m="dn" title="نقل لأسفل">▼</button><button data-m="del" title="حذف الفكرة وفروعها" aria-label="حذف الفكرة وفروعها">🗑</button>
    <span class="sp"></span>${MMC.map(c=>`<button class="sw" data-c="${c}" style="background:${c}" aria-label="لون الفرع ${c}"></button>`).join('')}<button data-c="" title="لون تلقائي">تلقائي</button>
-   <select data-m="lay" aria-label="شكل الخريطة"><option value="two">على الجانبين</option><option value="left">إلى اليسار</option><option value="right">إلى اليمين</option></select><button data-m="text" title="إنشاء الخريطة من نص">📝 نص</button><button data-m="auto" title="ترتيب تلقائي: إلغاء التحريك اليدوي" aria-label="ترتيب تلقائي">↺</button><button data-m="undo" title="تراجع (Ctrl+Z)">↶</button></div>
+   <select data-m="lay" aria-label="شكل الخريطة"><option value="two">على الجانبين</option><option value="left">إلى اليسار</option><option value="right">إلى اليمين</option></select><button data-m="text" title="إنشاء الخريطة من نص">📝 نص</button><button data-m="auto" title="ترتيب تلقائي: إلغاء التحريك اليدوي" aria-label="ترتيب تلقائي">↺</button><button data-m="undo" title="تراجع (Ctrl+Z)">↶</button><span class="mmsep"></span><button data-m="pen" class="mmink" title="قلم للرسم والتعليق على الخريطة" aria-label="قلم" aria-pressed="false">✏️</button><button data-m="hl" class="mmink" title="قلم تظليل شفاف" aria-label="قلم تظليل" aria-pressed="false">🖍️</button><button data-m="er" class="mmink" title="ممحاة: امسح أي خط بلمسه" aria-label="ممحاة" aria-pressed="false">🧽</button></div>
   <div class="mmcv"><canvas></canvas></div>
   <div class="mmft"><small>انقر على فكرة لتحديدها · اسحبها لتحريكها مع فروعها، أو أفلتها فوق فكرة أخرى لتصبح فرعاً منها · Tab فرع جديد · Enter فكرة مجاورة</small><button class="btn" data-m="cancel">إلغاء</button>${ann?'<button class="btn primary" data-m="save">حفظ التعديلات</button>':'<button class="btn" data-m="page">إدراج في صفحة جديدة</button><button class="btn primary" data-m="ins">إدراج في هذه الصفحة</button>'}</div></div>`;
  document.body.appendChild(el);
@@ -751,7 +754,7 @@ function mmOpen(ann){if(!S.pdf&&!S.pm.length){toast('افتح ملف PDF أول�
  const push=()=>{hist.push(JSON.stringify(mmClean(m)));if(hist.length>80)hist.shift()};
  const path=n=>{const out=[];let c=m.root;const f=(x,p)=>{if(x===n)return true;for(let i=0;i<(x.k||[]).length;i++){p.push(i);if(f(x.k[i],p))return true;p.pop()}return false};f(c,out);return out};
  const byPath=p=>p.reduce((n,i)=>n&&n.k&&n.k[i],m.root);
- let VW=null,DG=null;
+ let VW=null,DG=null;const INK={t:'',c:'#1f2937'};
  const render=(frz)=>{L=mmLayout(m);const pad=26,[x0,y0,x1,y1]=L.bb,w=x1-x0+pad*2,h=y1-y0+pad*2,bw=box.clientWidth-8,bh=box.clientHeight-8;
   if(frz!==true||!VW){K=Math.max(coarse?.7:.45,Math.min(1.5,bw/w,bh/h));const cw=Math.max(w*K,bw),ch=Math.max(h*K,bh);VW={cw,ch,o:[(cw/K-w)/2+pad-x0,(ch/K-h)/2+pad-y0]}}
   const r=dpr();cv.width=Math.ceil(VW.cw*r);cv.height=Math.ceil(VW.ch*r);cv.style.width=VW.cw+'px';cv.style.height=VW.ch+'px';
@@ -759,19 +762,20 @@ function mmOpen(ann){if(!S.pdf&&!S.pm.length){toast('افتح ملف PDF أول�
   el.querySelector('[data-m=auto]').disabled=!mmMoved(m.root);
   if(document.activeElement!==inp)inp.value=sel.t||'';const isRoot=sel===m.root,par=isRoot?null:mmParent(m.root,sel);
   el.querySelector('[data-m=del]').disabled=isRoot;el.querySelector('[data-m=up]').disabled=isRoot||par.k[0]===sel;el.querySelector('[data-m=dn]').disabled=isRoot||par.k[par.k.length-1]===sel;el.querySelector('[data-m=undo]').disabled=!hist.length;
-  el.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===sel.c))};
+  el.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===(INK.t&&INK.t!=='er'?INK.c:sel.c)));el.querySelectorAll('.mmink').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===INK.t));cv.style.cursor=INK.t?(INK.t==='er'?'cell':'crosshair'):''};
  const focusText=(all)=>{inp.value=sel.t||'';inp.focus();if(all)inp.select()};
  const add=(kind)=>{push();const n={t:'',k:[]};if(kind==='child'||sel===m.root){sel.k.push(n)}else{const p=mmParent(m.root,sel);p.k.splice(p.k.indexOf(sel)+1,0,n)}sel=n;render();focusText(true)};
  const act=k=>{
   if(k==='child'||k==='sib')return add(k);
   if(k==='del'){if(sel===m.root)return;push();const p=mmParent(m.root,sel);const i=p.k.indexOf(sel);p.k.splice(i,1);sel=p.k[Math.min(i,p.k.length-1)]||p;render();return}
   if(k==='up'||k==='dn'){const p=mmParent(m.root,sel);if(!p)return;const i=p.k.indexOf(sel),j=i+(k==='up'?-1:1);if(j<0||j>=p.k.length)return;push();[p.k[i],p.k[j]]=[p.k[j],p.k[i]];render();return}
+  if(k==='pen'||k==='hl'||k==='er'){INK.t=INK.t===k?'':k;if(k==='hl'&&INK.t&&!INK.hlc)INK.hlc=1,INK.c=INK.c==='#1f2937'?'#d97706':INK.c;render();if(INK.t)toast(k==='er'?'المس أي خط لمسحه':k==='hl'?'ظلّل على الخريطة · اختر اللون من الدوائر':'ارسم أو اكتب على الخريطة · اختر اللون من الدوائر');return}
   if(k==='auto'){if(!mmMoved(m.root))return;push();const f=n=>{delete n.dx;delete n.dy;delete n.sd;(n.k||[]).forEach(f)};f(m.root);render();toast('أُعيد الترتيب التلقائي');return}
   if(k==='undo'){if(!hist.length)return;const pth=path(sel);m=JSON.parse(hist.pop());lay.value=m.lay||'two';sel=byPath(pth)||m.root;inp.value=sel.t||'';render();return}
   if(k==='text'){const t=modal(`<h3>الخريطة من نص</h3><p>اكتب كل فكرة في سطر. السطر الأول هو الفكرة الرئيسية، وأزِح الفروع بمسافتين أو ابدأها بشرطة (-)؛ كل إزاحة إضافية فرع أعمق.</p><textarea class="mmtxt" dir="rtl"></textarea><div class="row"><span class="sp"></span><button class="btn" data-a="cancel">إلغاء</button><button class="btn primary" data-a="ok">إنشاء الخريطة</button></div>`);
    const ta=t.querySelector('textarea');ta.value=mmOutline(m.root);t.style.zIndex=70;setTimeout(()=>ta.focus(),30);
    ta.onkeydown=e=>{e.stopPropagation();if(e.key==='Tab'){e.preventDefault();const a=ta.selectionStart,b=ta.selectionEnd;ta.setRangeText('  ',a,b,'end')}};
-   t.onclick=e=>{const a=e.target.dataset.a;if(a==='cancel')t.remove();if(a==='ok'){const nm=mmParse(ta.value);if(!nm){toast('اكتب فكرة واحدة على الأقل');return}push();nm.lay=m.lay;m=nm;sel=m.root;t.remove();render()}};return}
+   t.onclick=e=>{const a=e.target.dataset.a;if(a==='cancel')t.remove();if(a==='ok'){const nm=mmParse(ta.value);if(!nm){toast('اكتب فكرة واحدة على الأقل');return}push();nm.lay=m.lay;if(m.ink)nm.ink=m.ink;m=nm;sel=m.root;t.remove();render()}};return}
   if(k==='cancel'){close();return}
   if(k==='ins'||k==='page'||k==='save')finish(k)};
  const close=()=>{el.remove();removeEventListener('resize',render)};
@@ -781,17 +785,23 @@ function mmOpen(ann){if(!S.pdf&&!S.pm.length){toast('افتح ملف PDF أول�
   if(k==='page'){const land=r.w>r.h*1.15,[pw,ph]=S.dims[i]||[595,842],A=Math.min(pw,ph),B=Math.max(pw,ph),W=land?B:A,H=land?A:B;snap();S.pm.splice(i+1,0,{blank:true,w:Math.round(W),h:Math.round(H),rot:0});remapPages(q=>q>i?q+1:q);i=i+1;S.cur=i;
    const f=Math.min(W*.92/r.w,H*.92/r.h,2);Object.assign(a,{page:i,w:r.w*f,h:r.h*f,x:(W-r.w*f)/2,y:(H-r.h*f)/2});S.anns.push(a);S.sel=a.id;S.tool='select';close();relayout().then(()=>{const p=S.pages[i];if(p)p.el.scrollIntoView({block:'start'})});syncBar();toast(`أُدرجت الخريطة في صفحة جديدة بعد الصفحة ${i}`);return}
   const[W,H]=S.dims[i],f=Math.min(1,W*.9/r.w,H*.85/r.h);Object.assign(a,{page:i,w:r.w*f,h:r.h*f,x:(W-r.w*f)/2,y:(H-r.h*f)/2});snap();S.anns.push(a);S.sel=a.id;S.tool='select';close();redraw(i);syncBar();toast('أُدرجت الخريطة · اسحبها لنقلها ومن الزاوية لتكبيرها · انقر عليها مرتين لتعديلها')};
+ let IK=null;
+ const segD=(px,py,[ax,ay],[bx,by])=>{const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/l)):0;return Math.hypot(px-ax-t*dx,py-ay-t*dy)};
+ const inkErase=(x,y)=>{const ink=m.ink||[],tol=10/K;const i=ink.findIndex(k=>k.p.length===1?Math.hypot(x-k.p[0][0],y-k.p[0][1])<tol+k.w/2:k.p.some((q,j)=>j&&segD(x,y,k.p[j-1],q)<tol+k.w/2));if(i<0)return;if(!IK.pushed){push();IK.pushed=1}ink.splice(i,1);render(true)};
+ const inkDown=e=>{const[x,y]=mpt(e);IK={id:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();
+  if(INK.t==='er'){inkErase(x,y);return}push();m.ink=m.ink||[];const hl=INK.t==='hl';IK.k={c:INK.c,w:hl?16:3.2,a:hl?.35:1,p:[[+x.toFixed(1),+y.toFixed(1)]]};m.ink.push(IK.k);render(true)};
+ const inkMove=e=>{const[x,y]=mpt(e);if(INK.t==='er'){inkErase(x,y);return}const p=IK.k.p,l=p[p.length-1];if(Math.hypot(x-l[0],y-l[1])<1.5/K)return;p.push([+x.toFixed(1),+y.toFixed(1)]);render(true)};
  const mpt=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left)/K-cv._o[0],(e.clientY-b.top)/K-cv._o[1]]};
  const hit=(x,y,skip)=>L.N.slice().reverse().find(q=>(!skip||!skip.has(q.n))&&x>=q.x-4&&x<=q.x+q.w+4&&y>=q.y-4&&y<=q.y+q.h+4);
  const subOf=n=>{const s=new Set(),f=q=>{s.add(q);(q.k||[]).forEach(f)};f(n);return s};
- cv.addEventListener('pointerdown',e=>{if(e.button>0)return;const [x,y]=mpt(e),b=hit(x,y);
+ cv.addEventListener('pointerdown',e=>{if(e.button>0)return;if(INK.t){inkDown(e);return}const [x,y]=mpt(e),b=hit(x,y);
   DG={id:e.pointerId,sx:e.clientX,sy:e.clientY,b,on:false,pan:!b,sl:box.scrollLeft,st:box.scrollTop,hot:null};try{cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
- cv.addEventListener('pointermove',e=>{if(!DG||DG.id!==e.pointerId)return;const ddx=e.clientX-DG.sx,ddy=e.clientY-DG.sy;
+ cv.addEventListener('pointermove',e=>{if(IK&&IK.id===e.pointerId){inkMove(e);return}if(!DG||DG.id!==e.pointerId)return;const ddx=e.clientX-DG.sx,ddy=e.clientY-DG.sy;
   if(DG.pan){box.scrollLeft=DG.sl-ddx;box.scrollTop=DG.st-ddy;return}
   if(!DG.on){if(Math.hypot(ddx,ddy)<6||DG.b.n===m.root)return;push();DG.on=true;const n=DG.b.n;DG.n=n;DG.sub=subOf(n);DG.dx=+n.dx||0;DG.dy=+n.dy||0;sel=n;cv.style.cursor='grabbing'}
   const n=DG.n;n.dx=DG.dx+ddx/K;n.dy=DG.dy+ddy/K;const [x,y]=mpt(e),t=hit(x,y,DG.sub);DG.hot=t&&t.n!==mmParent(m.root,n)?t.n:null;render(true);
   const r=box.getBoundingClientRect(),E=36;if(e.clientX<r.left+E)box.scrollLeft-=12;else if(e.clientX>r.right-E)box.scrollLeft+=12;if(e.clientY<r.top+E)box.scrollTop-=12;else if(e.clientY>r.bottom-E)box.scrollTop+=12});
- const up=e=>{if(!DG||DG.id!==e.pointerId)return;const g=DG;DG=null;cv.style.cursor='';
+ const up=e=>{if(IK&&IK.id===e.pointerId){IK=null;render();return}if(!DG||DG.id!==e.pointerId)return;const g=DG;DG=null;cv.style.cursor='';
   if(e.type==='pointercancel'){if(g.on)act('undo');return}
   if(!g.on){if(g.b){sel=g.b.n;render();if(!coarse)focusText(true)}return}
   const n=g.n,p=mmParent(m.root,n);
@@ -805,7 +815,7 @@ function mmOpen(ann){if(!S.pdf&&!S.pm.length){toast('افتح ملف PDF أول�
  let typing=false;inp.oninput=()=>{if(!typing){push();typing=true}sel.t=inp.value;render()};inp.onblur=()=>{typing=false};
  inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Tab'){e.preventDefault();typing=false;add('child')}else if(e.key==='Enter'){e.preventDefault();typing=false;add('sib')}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();typing=false;act('undo')}};
  el.addEventListener('keydown',e=>{if(e.target===inp||e.target.tagName==='TEXTAREA')return;e.stopPropagation();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();act('undo')}else if(e.key==='Tab'){e.preventDefault();add('child')}else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();add('sib')}else if(e.key==='Delete'){act('del')}});
- el.querySelector('.win').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c!==undefined){push();if(b.dataset.c)sel.c=b.dataset.c;else delete sel.c;render();return}if(b.dataset.m)act(b.dataset.m)};
+ el.querySelector('.win').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c!==undefined&&INK.t&&INK.t!=='er'){INK.c=b.dataset.c||'#1f2937';render();return}if(b.dataset.c!==undefined){push();if(b.dataset.c)sel.c=b.dataset.c;else delete sel.c;render();return}if(b.dataset.m)act(b.dataset.m)};
  lay.onchange=()=>{push();m.lay=lay.value;render()};
  addEventListener('resize',render);requestAnimationFrame(()=>{render();if(!ann&&!coarse)focusText(true)})}
 function mmSync(){const a=selAnn(),kind=!a||S.multi.size?'':a.type==='hl'?'hl':a.type==='audio'?'au':a.type==='img'&&a.mm?'mm':a.type==='table'?'tb':(a.type==='shape'&&!isArrowShp(a))||a.type==='rect'||a.type==='ellipse'?'fl':'';let b=$('mmbar');if(!kind){if(b)b.hidden=true;return}
