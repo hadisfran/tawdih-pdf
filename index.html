@@ -210,7 +210,7 @@ header{gap:6px;padding-bottom:6px}
 .mmft{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid var(--line)}
 .mmft small{color:var(--mute);flex:1 1 200px}
 .mmtxt{width:100%;min-height:220px;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:16px;background:var(--soft);color:var(--ink)}
-#bkbtn{position:fixed;left:50%;transform:translateX(-50%);z-index:31;height:42px;border:0;border-radius:21px;background:var(--ink);color:var(--bar);font:inherit;font-size:14px;font-weight:600;padding:0 20px;box-shadow:0 6px 20px rgba(0,0,0,.28);cursor:pointer;white-space:nowrap;max-width:calc(100vw - 32px)}#bkbtn[hidden]{display:none}
+#bkbtn{position:fixed;z-index:31;width:44px;height:44px;border:0;border-radius:50%;background:var(--ink);color:var(--bar);padding:0;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;opacity:.9;transition:opacity .15s,transform .15s}#bkbtn:hover{opacity:1;transform:scale(1.08)}#bkbtn[hidden]{display:none}#bkbtn i{position:absolute;top:-5px;inset-inline-end:-5px;min-width:18px;height:18px;border-radius:9px;background:var(--bar);color:var(--ink);font:700 11px/18px system-ui,sans-serif;font-style:normal;padding:0 4px;box-shadow:0 0 0 1.5px var(--ink)}
 #mmbar{position:fixed;left:50%;transform:translateX(-50%);z-index:31;display:flex;gap:6px;align-items:center;background:var(--bar);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:5px 6px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-width:calc(100vw - 32px)}
 #mmbar button{height:34px;border:0;border-radius:8px;background:var(--soft);color:var(--ink);font:inherit;font-size:14px;padding:0 12px;cursor:pointer}
 #mmbar span{font-size:13px;color:var(--mute);padding:0 4px}
@@ -1493,11 +1493,11 @@ function bkNote(){const b0=$('bkbtn');if(!S.pages.length||!S.pages[S.cur]){if(b0
  const k=bkIdx(),on=here&&k>=0&&k!==i&&!mmOn(k);let b=b0;
  if(!on){if(b)b.hidden=true;return}
  if(!b){b=document.createElement('button');b.id='bkbtn';b.onclick=bkGo;document.body.appendChild(b)}
- b.textContent=`↩ رجوع إلى المستند · صفحة ${k+1}`;b.title='العودة إلى آخر صفحة كنت تقرأ فيها';b.hidden=false;b.style.top=bkTop()+'px'}
-function bkTop(){return Math.min($('viewer').getBoundingClientRect().bottom-56,innerHeight-140)}
+ if(b.dataset.k!=k){b.dataset.k=k;b.innerHTML=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l5 5-5 5"/><path d="M20 10H10a6 6 0 0 0 0 12h2"/></svg><i>${k+1}</i>`;b.title=b.ariaLabel=`رجوع إلى المستند · صفحة ${k+1}`;b.setAttribute('aria-label',b.title)}b.hidden=false;bkPos(b)}
+function bkPos(b){const r=$('viewer').getBoundingClientRect();b.style.top=Math.min(r.bottom-62,innerHeight-130)+'px';b.style.left=(r.right-62)+'px'}
 function bkGo(){const k=bkIdx(),p=S.pages[k];if(!p)return;const v=$('viewer'),t=p.el.offsetTop;$('viewer').scrollTo({top:Math.max(t-12,Math.min(t+BK.f*p.el.offsetHeight,t+p.el.offsetHeight-v.clientHeight*.4-2))});
  p.el.classList.remove('pflash');void p.el.offsetWidth;p.el.classList.add('pflash');setTimeout(()=>p.el.classList.remove('pflash'),1400);setTimeout(track,60)}
-addEventListener('resize',()=>{const b=$('bkbtn');if(b&&!b.hidden)b.style.top=bkTop()+'px'});
+addEventListener('resize',()=>{const b=$('bkbtn');if(b&&!b.hidden)bkPos(b)});
 let trq=0;$('viewer').addEventListener('scroll',()=>{if(!trq)trq=requestAnimationFrame(()=>{trq=0;track()});posLater()},{passive:true});
 const POS={on:false,t:0};
 async function posGet(k){try{const v=await idbGet('pos:'+k);if(v&&v.i>=0&&isFinite(v.f))return{...v,z:v.z>=.3&&v.z<=4&&!v.fit?v.z:0}}catch(e){}return null}
