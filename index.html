@@ -88,6 +88,7 @@ main.noside aside{display:none}
 .page.hand .ann{touch-action:auto;cursor:grab}
 .page.penonly .ann{touch-action:pan-x pan-y pinch-zoom}
 .tip{position:absolute;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);z-index:4;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
+.ist{padding-inline-start:22px;margin:6px 0;display:grid;gap:6px}
 .pop small{display:block;color:var(--mute);font-size:12px;white-space:normal;line-height:1.35}
 .pop .opt{align-items:flex-start;padding:8px 10px;flex-direction:column;gap:0;max-width:300px}
 .tool.wide{width:auto;padding:0 10px;display:flex;gap:6px;font-size:13px;white-space:nowrap}
@@ -480,6 +481,7 @@ header{gap:6px;padding-bottom:6px}
     <input type="file" id="jfile" accept="application/json,.json" hidden>
     <input type="file" id="ifile" accept="image/*" hidden>
     <input type="file" id="mfile" accept="application/pdf,.pdf" hidden>
+    <input type="file" id="bkfile" hidden>
     <button class="btn" id="open" aria-haspopup="menu" title="فتح وحفظ وإدراج الملفات"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>ملف <span aria-hidden="true" style="font-size:11px;opacity:.7">▾</span></button>
     <button class="btn primary" id="save"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>حفظ PDF</button>
     <button class="btn icon" id="more" aria-label="المزيد" title="المزيد"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
@@ -624,6 +626,7 @@ async function setupWorker(){
  try{await loadScript(WSRC);S.worker='main'}catch(e){S.worker='main'}
 }
 
+let bootRes;const BOOTP=new Promise(r=>bootRes=r);
 let toastEl=null;function toast(t){if(toastEl)toastEl.remove();const d=toastEl=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2800)}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
@@ -2921,7 +2924,11 @@ async function fileMenu(btn){const L=await libIdx(),has=!!S.key&&!S.sample&&L.so
   '-',{label:'الحفظ'},
   ...(S.fh?[{html:`💾 حفظ التعديلات في الملف الأصلي «${esc(S.fh.name)}»`,fn:saveOrig}]:[]),
   {html:'⬇︎ تنزيل نسخة على الجهاز (مع علاماتك)',fn:save,off:!S.bytes},
-  {html:has?'✓ محفوظ في الأداة · تحديث':'🗂 حفظ الملف في الأداة (ملفاتي)',fn:libAdd,off:!S.bytes||S.sample}])}
+  {html:has?'✓ محفوظ في الأداة · تحديث':'🗂 حفظ الملف في الأداة (ملفاتي)',fn:libAdd,off:!S.bytes||S.sample},
+  '-',{label:'النسخة الاحتياطية'},
+  {html:`<span class="opt"><b>🛟 حفظ نسخة احتياطية لكل بياناتك</b><small>${await bkAgo()}</small></span>`,fn:bkExport},
+  {html:'♻️ استعادة من نسخة احتياطية…',fn:()=>$('bkfile').click()},
+  ...(appStandalone()?[]:['-',{html:`<span class="opt"><b>📲 ${APP.on?'تثبيت الأداة كتطبيق':'ثبّتها كتطبيق يعمل بلا إنترنت'}</b><small>أيقونة على الشاشة الرئيسية، بملء الشاشة</small></span>`,fn:installApp}])])}
 async function openDevice(){
  if(window.showOpenFilePicker&&!S.noFSA){try{const [h]=await showOpenFilePicker({types:[{description:'PDF',accept:{'application/pdf':['.pdf']}}]});await openFile(await h.getFile(),{fh:h});return}
   catch(e){if(e&&e.name==='AbortError')return;S.noFSA=true}}
@@ -2955,6 +2962,84 @@ async function libModal(){const L=await libIdx();
   if(d){if(d.dataset.c!=='1'){m.querySelectorAll('[data-d]').forEach(b=>{b.dataset.c='';b.textContent='🗑'});d.dataset.c='1';d.textContent='حذف؟';return}
    const x=L.splice(+d.dataset.d,1)[0];await idbSet('libidx',L).catch(()=>{});await idbSet('lib:'+x.key,null).catch(()=>{});draw();toast(`حُذف «${x.name}» من الأداة`);return}
   if(a&&a.dataset.a==='add'){await libAdd();draw();return}if(a&&a.dataset.a==='cancel')m.remove()}}
+/* ---------- backup & restore ---------- */
+const BKM='TAWDIH-BACKUP-1\n',BKSKIP=new Set(['bkup:last','bkup:nag']);
+async function idbAll(){const d=await idb();return new Promise((res,rej)=>{const out=[],q=d.transaction('kv').objectStore('kv').openCursor();q.onsuccess=()=>{const c=q.result;if(c){out.push([c.key,c.value]);c.continue()}else res(out)};q.onerror=()=>rej(q.error)})}
+function bkEnc(v,bl){if(v instanceof ArrayBuffer){bl.push(new Uint8Array(v));return{$b:bl.length-1,t:'AB'}}
+ if(ArrayBuffer.isView(v)){bl.push(new Uint8Array(v.buffer,v.byteOffset,v.byteLength));return{$b:bl.length-1,t:v.constructor.name}}
+ if(Array.isArray(v))return v.map(x=>bkEnc(x,bl));
+ if(v&&typeof v==='object'){if(v instanceof Blob||v instanceof Date)return null;const o={};for(const k in v)o[k]=bkEnc(v[k],bl);return o}
+ return v}
+function bkDec(v,get){if(Array.isArray(v))return v.map(x=>bkDec(x,get));
+ if(v&&typeof v==='object'){const ks=Object.keys(v);if(ks.length===2&&Number.isInteger(v.$b)&&typeof v.t==='string')return get(v.$b,v.t);const o={};for(const k of ks)o[k]=bkDec(v[k],get);return o}
+ return v}
+const dayAgo=t=>{const d=Math.floor((Date.now()-t)/864e5);return d<=0?'اليوم':d===1?'أمس':d===2?'قبل يومين':d<=10?`قبل ${d} أيام`:`قبل ${d} يوماً`};
+async function bkAgo(){const t=await idbGet('bkup:last');return t?`آخر نسخة: ${dayAgo(t)} · ملفاتك وعلاماتك وخرائطك في ملف واحد`:'لم تحفظ نسخة بعد · ملفاتك وعلاماتك وخرائطك في ملف واحد'}
+async function bkExport(){
+ try{clearTimeout(ptm);if(S.pdf&&!S.sample)await persist();posNow();
+  const all=(await idbAll()).filter(([k,v])=>v!=null&&!BKSKIP.has(k)),bl=[],entries=all.map(([k,v])=>[k,bkEnc(v,bl)]);
+  const lib=(await libIdx()).length,ann=all.filter(([k])=>String(k).startsWith('ann:')).length;
+  const man={app:'tawdih-pdf',v:1,created:new Date().toISOString(),lib,ann,blobs:bl.map(b=>b.byteLength),entries};
+  const jb=new TextEncoder().encode(JSON.stringify(man)),hd=new Uint8Array(20);hd.set(new TextEncoder().encode(BKM));new DataView(hd.buffer).setUint32(16,jb.length,true);
+  const blob=new Blob([hd,jb,...bl],{type:'application/octet-stream'}),dt=new Date(),ds=`${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+  await saveFile(`tawdih-backup-${ds}.tawdih`,blob);idbSet('bkup:last',Date.now()).catch(()=>{});
+  setTimeout(()=>toast(`حُفظت النسخة الاحتياطية (${blob.size<1048576?Math.max(1,Math.round(blob.size/1024))+' ك.ب':mb(blob.size)}) · ${lib} ملف في «ملفاتي» و${ann} مستند بعلاماته`),1600)}
+ catch(e){console.error(e);toast('تعذّر إنشاء النسخة الاحتياطية')}}
+async function bkParse(f){const buf=await f.arrayBuffer();if(buf.byteLength<20)throw 0;
+ const hd=new TextDecoder().decode(new Uint8Array(buf,0,16));if(hd!==BKM)throw 0;const n=new DataView(buf).getUint32(16,true);
+ const man=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,n)));if(!man||man.app!=='tawdih-pdf'||!Array.isArray(man.entries)||!Array.isArray(man.blobs))throw 0;
+ const off=[];let o=20+n;for(const l of man.blobs){off.push(o);o+=l}if(o>buf.byteLength)throw 0;
+ const get=(i,t)=>{const b=buf.slice(off[i],off[i]+man.blobs[i]);if(t==='AB')return b;const C=/^(Uint8|Int8|Uint8Clamped|Uint16|Int16|Uint32|Int32|Float32|Float64)Array$/.test(t)?self[t]:Uint8Array;return new C(b)};
+ return{man,entries:man.entries.map(([k,v])=>[k,bkDec(v,get)])}}
+$('bkfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let B;
+ try{B=await bkParse(f)}catch(err){toast('هذا ليس ملف نسخة احتياطية من «توضيح»');return}
+ const when=B.man.created?new Date(B.man.created).toLocaleString('ar',{dateStyle:'medium',timeStyle:'short'}):'';
+ const m=modal(`<h3>♻️ استعادة من نسخة احتياطية</h3><p class="rmsg">النسخة ${esc(when)}: <b>${+B.man.lib||0}</b> ملف في «ملفاتي» و<b>${+B.man.ann||0}</b> مستند بعلاماته وخرائطه.</p>
+  <p class="rmsg">تُضاف الملفات إلى «ملفاتي»، وتحل علامات كل ملف في النسخة محل علاماته على هذا الجهاز. الملفات غير الموجودة في النسخة تبقى كما هي.</p>
+  <div class="row"><span class="sp"></span><button class="btn" data-a="cancel">إلغاء</button><button class="btn primary" data-a="ok">استعادة</button></div>`);
+ m.onclick=async ev=>{const a=ev.target.closest('[data-a]');if(!a)return;if(a.dataset.a==='cancel'){m.remove();return}
+  a.disabled=true;a.textContent='جارٍ الاستعادة…';try{await bkRestore(B)}catch(err){console.error(err);toast('تعذّرت الاستعادة · ربما امتلأت مساحة التخزين')}m.remove()}};
+async function bkRestore(B){clearTimeout(ptm);clearTimeout(POS.t);POS.on=false;
+ const cur=await libIdx(),seen=new Set(cur.map(x=>x.key));let L2=cur.slice(),n=0,lastB=null;const keys=new Set();
+ for(const [k,v] of B.entries){if(typeof k!=='string'||BKSKIP.has(k)||v==null)continue;
+  if(k==='libidx'){if(Array.isArray(v))for(const x of v)if(x&&x.key&&!seen.has(x.key)){seen.add(x.key);L2.push(x)}continue}
+  if(k==='last'){lastB=v;continue}
+  if(k==='sig'&&await idbGet('sig'))continue;
+  await idbSet(k,v);keys.add(k);n++}
+ L2.sort((a,b)=>(b.opened||0)-(a.opened||0));await idbSet('libidx',L2);LIB.idx=L2;
+ const hadLast=await idbGet('last');if(!hadLast&&lastB)await idbSet('last',lastB);
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
+ if(S.bytes&&!S.sample&&keys.has('ann:'+S.key))await load(new Uint8Array(S.bytes),S.name,{key:S.key,quiet:true});
+ else if(S.sample){const lv=hadLast||lastB;if(lv&&lv.bytes)await load(new Uint8Array(lv.bytes),lv.name,{key:lv.key,quiet:true});else if(L2.length){await libOpen(L2[0].key)}}
+ toast(`استُعيدت النسخة الاحتياطية · ${L2.length} ملف في «ملفاتي»`);if(L2.length>1)setTimeout(libModal,400)}
+async function bkNag(){try{const L=await libIdx();if(!L.length)return;const t=await idbGet('bkup:last'),g=await idbGet('bkup:nag');
+ if(t&&Date.now()-t<14*864e5)return;if(g&&Date.now()-g<3*864e5)return;idbSet('bkup:nag',Date.now()).catch(()=>{});
+ toast(t?`آخر نسخة احتياطية ${dayAgo(t)} · احفظ نسخة جديدة من «ملف»`:'احمِ ملفاتك وعلاماتك: احفظ نسخة احتياطية من «ملف»')}catch(e){}}
+/* ---------- installable app (PWA) ---------- */
+const APP_URL='https://tawdih-pdf.netlify.app/';
+const APP={on:false,ev:null};
+const appStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true}catch(e){return false}};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();APP.ev=e});
+addEventListener('appinstalled',()=>{APP.ev=null;toast('ثُبّتت الأداة · تجدها على الشاشة الرئيسية')});
+(async()=>{try{if(window.top!==window||!('serviceWorker' in navigator)||!isSecureContext)return;
+ const r=await fetch('manifest.webmanifest',{cache:'no-store'});if(!r.ok||!/json|manifest/.test(r.headers.get('content-type')||''))return;APP.on=true;
+ const add=(t,a)=>{const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);document.head.appendChild(e)};
+ add('link',{rel:'manifest',href:'manifest.webmanifest'});add('link',{rel:'apple-touch-icon',href:'icon-180.png'});
+ add('meta',{name:'theme-color',content:'#ffffff',media:'(prefers-color-scheme: light)'});add('meta',{name:'theme-color',content:'#1c1f24',media:'(prefers-color-scheme: dark)'});
+ add('meta',{name:'apple-mobile-web-app-capable',content:'yes'});add('meta',{name:'mobile-web-app-capable',content:'yes'});add('meta',{name:'apple-mobile-web-app-title',content:'توضيح'});add('meta',{name:'apple-mobile-web-app-status-bar-style',content:'default'});
+ await navigator.serviceWorker.register('sw.js');}catch(e){}})();
+if('launchQueue' in window)try{launchQueue.setConsumer(async p=>{const h=p&&p.files&&p.files[0];if(!h)return;APP.launched=true;await BOOTP;try{const f=await h.getFile();$('hint').hidden=true;await openFile(f,{fh:h})}catch(e){toast('تعذّر فتح الملف')}})}catch(e){}
+async function installApp(){
+ if(APP.on&&APP.ev){const e=APP.ev;APP.ev=null;try{await e.prompt();const c=await e.userChoice;if(c&&c.outcome==='accepted')return}catch(err){}}
+ const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const steps=`<ol class="rmsg ist"><li><b>آيباد وآيفون (Safari):</b> زر المشاركة <span dir="ltr">⬆︎</span> ثم «إضافة إلى الشاشة الرئيسية».</li><li><b>أندرويد (Chrome):</b> القائمة ⋮ ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li><li><b>الحاسوب (Chrome أو Edge):</b> أيقونة التثبيت في شريط العنوان، أو القائمة ثم «تثبيت توضيح PDF».</li></ol>`;
+ if(APP.on){modal(`<h3>📲 تثبيت الأداة كتطبيق</h3><p class="rmsg">${ios?'في Safari على آيباد وآيفون يكون التثبيت من زر المشاركة.':'متصفحك لم يعرض نافذة التثبيت تلقائياً، ثبّتها بهذه الطريقة:'}</p>${steps}
+  <p class="rmsg">بعد التثبيت تفتح بملء الشاشة وتعمل بلا إنترنت.</p><div class="row"><span class="sp"></span><button class="btn primary" data-a="cancel" onclick="this.closest('.modal').remove()">حسناً</button></div>`);return}
+ const m=modal(`<h3>📲 ثبّت الأداة كتطبيق</h3><p class="rmsg">افتح نسخة التطبيق في متصفحك ثم ثبّتها، فتظهر أيقونة «توضيح» على الشاشة الرئيسية، وتفتح بملء الشاشة دون أشرطة، وتعمل بلا إنترنت.</p>
+  <p class="rmsg"><a href="${APP_URL}" target="_blank" rel="noopener" dir="ltr">${APP_URL.replace(/^https:\/\/|\/$/g,'')}</a></p>${steps}
+  <p class="rmsg"><b>انقل بياناتك:</b> ملفاتك وعلاماتك هنا لا تنتقل وحدها إلى التطبيق. احفظ نسخة احتياطية هنا، ثم في التطبيق اختر «ملف ← استعادة من نسخة احتياطية».</p>
+  <div class="row"><button class="btn" data-a="bk">🛟 حفظ نسخة احتياطية الآن</button><span class="sp"></span><button class="btn" data-a="cancel">إغلاق</button><a class="btn primary" style="text-decoration:none" href="${APP_URL}" target="_blank" rel="noopener" data-a="go">فتح التطبيق</a></div>`);
+ m.onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a==='bk')bkExport();if(a.dataset.a==='cancel'||a.dataset.a==='go')setTimeout(()=>m.remove(),50)}}
 function fixUrl(u){let m;
  if(m=u.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/i))return`https://raw.githubusercontent.com/${m[1]}/${m[2]}/${m[3]}`;
  if(m=u.match(/^https?:\/\/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/i))return`https://drive.google.com/uc?export=download&id=${m[1]}`;
@@ -3019,12 +3104,13 @@ async function sample(){
 }
 async function boot(){
  await setupWorker();
+ if(APP.launched)return;
  const last=await idbGet('last');
  if(last&&last.bytes&&last.name){$('hint').textContent='فُتح آخر ملف عملت عليه، وعلاماتك محفوظة على هذا الجهاز · افتح ملفاً آخر أو اسحبه إلى هنا';await load(new Uint8Array(last.bytes),last.name,{quiet:true,key:last.key});if(S.pdf)return}
  await sample();
 }
 syncBar();updQ();
-(document.fonts?document.fonts.load('500 16px "IBM Plex Sans Arabic"','عربي').catch(()=>{}):Promise.resolve()).then(()=>boot().then(()=>{S.anns.forEach(a=>{if(a.type==='text')measure(a)});redrawAll()}));
+(document.fonts?document.fonts.load('500 16px "IBM Plex Sans Arabic"','عربي').catch(()=>{}):Promise.resolve()).then(()=>boot().then(()=>{S.anns.forEach(a=>{if(a.type==='text')measure(a)});redrawAll()})).finally(()=>{bootRes();setTimeout(bkNag,25000)});
 }
 </script>
 
