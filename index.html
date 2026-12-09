@@ -3016,7 +3016,7 @@ async function bkNag(){try{const L=await libIdx();if(!L.length)return;const t=aw
  if(t&&Date.now()-t<14*864e5)return;if(g&&Date.now()-g<3*864e5)return;idbSet('bkup:nag',Date.now()).catch(()=>{});
  toast(t?`آخر نسخة احتياطية ${dayAgo(t)} · احفظ نسخة جديدة من «ملف»`:'احمِ ملفاتك وعلاماتك: احفظ نسخة احتياطية من «ملف»')}catch(e){}}
 /* ---------- installable app (PWA) ---------- */
-const APP_URL='https://tawdih-pdf.netlify.app/';
+const APP_URL='https://hadisfran.github.io/tawdih-pdf/';
 const APP={on:false,ev:null};
 const appStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true}catch(e){return false}};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();APP.ev=e});
