@@ -88,6 +88,10 @@ main.noside aside{display:none}
 .page.hand .ann{touch-action:auto;cursor:grab}
 .page.penonly .ann{touch-action:pan-x pan-y pinch-zoom}
 .tip{position:absolute;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);z-index:4;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
+#gdc{position:relative;color:var(--mute)}#gdc .ok,#gdc .ar{display:none}#gdc[data-s=ok]{color:var(--ok)}#gdc[data-s=ok] .ok{display:inline}
+#gdc[data-s=busy] .ar{display:inline}#gdc[data-s=busy] svg{animation:gdp 1s ease-in-out infinite alternate}@keyframes gdp{from{opacity:.35}to{opacity:1}}
+#gdc[data-s=need]{color:var(--red)}#gdc[data-s=need]::after,#gdc[data-s=err]::after{content:'';position:absolute;top:4px;inset-inline-end:4px;width:8px;height:8px;border-radius:50%;background:var(--red)}
+.gds{display:grid;gap:4px;margin:8px 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--soft)}.gds b{font-size:15px}.gds small{color:var(--mute)}
 .ist{padding-inline-start:22px;margin:6px 0;display:grid;gap:6px}
 .pop small{display:block;color:var(--mute);font-size:12px;white-space:normal;line-height:1.35}
 .pop .opt{align-items:flex-start;padding:8px 10px;flex-direction:column;gap:0;max-width:300px}
@@ -468,7 +472,7 @@ header{gap:6px;padding-bottom:6px}
 <header>
   <div class="top">
     <h1><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="m9 16 5.5-5.5 2 2L11 18H9z"/></svg>توضيح PDF</h1>
-    <div class="meta"><span class="fname" id="fname">جارٍ التحميل…</span><span id="saved"></span></div>
+    <div class="meta"><span class="fname" id="fname">جارٍ التحميل…</span><span id="saved"></span></div><button class="btn icon" id="gdc" hidden aria-label="المزامنة"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10.5a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.4 9.1 4.5 4.5 0 0 0 7 18z"/><path class="ok" d="M9.5 13.5l2 2 3.5-3.5"/><path class="ar" d="M12 10v5m-2.2-2.2L12 15l2.2-2.2"/></svg></button>
     <div class="search" role="search">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
       <input id="q" type="search" placeholder="ابحث أو اكتب رقم صفحة (Ctrl+F)" aria-label="بحث في نص الملف" autocomplete="off">
@@ -634,7 +638,8 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 let dbp;
 function idb(){return dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open('pdf-annotator',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}
 async function idbGet(k){try{const d=await idb();return await new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}catch(e){return undefined}}
-async function idbSet(k,v){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+async function idbPut(k,v){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+async function idbSet(k,v){await idbPut(k,v);try{gdMark(k,v)}catch(e){}}
 function fp(b,name){let h=2166136261;const st=Math.max(1,Math.floor(b.length/65536));for(let i=0;i<b.length;i+=st){h^=b[i];h=Math.imul(h,16777619)}return name+'|'+b.length+'|'+(h>>>0).toString(36)}
 function setSaved(s){const e=$('saved');e.className=s==='ok'?'ok':'';e.textContent={ok:'✓ محفوظ تلقائياً على هذا الجهاز',busy:'جارٍ الحفظ…',sample:'ملف تجريبي · افتح ملفك ليُحفظ عملك تلقائياً',err:'تعذّر الحفظ التلقائي في هذا المتصفح'}[s]||''}
 let ptm,ttm;
@@ -2928,6 +2933,7 @@ async function fileMenu(btn){const L=await libIdx(),has=!!S.key&&!S.sample&&L.so
   '-',{label:'النسخة الاحتياطية'},
   {html:`<span class="opt"><b>🛟 حفظ نسخة احتياطية لكل بياناتك</b><small>${await bkAgo()}</small></span>`,fn:bkExport},
   {html:'♻️ استعادة من نسخة احتياطية…',fn:()=>$('bkfile').click()},
+  '-',{html:`<span class="opt"><b>☁️ المزامنة مع Google Drive</b><small>${gdSub()}</small></span>`,fn:gdModal},
   ...(appStandalone()?[]:['-',{html:`<span class="opt"><b>📲 ${APP.on?'تثبيت الأداة كتطبيق':'ثبّتها كتطبيق يعمل بلا إنترنت'}</b><small>أيقونة على الشاشة الرئيسية، بملء الشاشة</small></span>`,fn:installApp}])])}
 async function openDevice(){
  if(window.showOpenFilePicker&&!S.noFSA){try{const [h]=await showOpenFilePicker({types:[{description:'PDF',accept:{'application/pdf':['.pdf']}}]});await openFile(await h.getFile(),{fh:h});return}
@@ -2963,7 +2969,7 @@ async function libModal(){const L=await libIdx();
    const x=L.splice(+d.dataset.d,1)[0];await idbSet('libidx',L).catch(()=>{});await idbSet('lib:'+x.key,null).catch(()=>{});draw();toast(`حُذف «${x.name}» من الأداة`);return}
   if(a&&a.dataset.a==='add'){await libAdd();draw();return}if(a&&a.dataset.a==='cancel')m.remove()}}
 /* ---------- backup & restore ---------- */
-const BKM='TAWDIH-BACKUP-1\n',BKSKIP=new Set(['bkup:last','bkup:nag']);
+const BKM='TAWDIH-BACKUP-1\n',BKSKIP=new Set(['bkup:last','bkup:nag','sync:cfg','sync:meta']);
 async function idbAll(){const d=await idb();return new Promise((res,rej)=>{const out=[],q=d.transaction('kv').objectStore('kv').openCursor();q.onsuccess=()=>{const c=q.result;if(c){out.push([c.key,c.value]);c.continue()}else res(out)};q.onerror=()=>rej(q.error)})}
 function bkEnc(v,bl){if(v instanceof ArrayBuffer){bl.push(new Uint8Array(v));return{$b:bl.length-1,t:'AB'}}
  if(ArrayBuffer.isView(v)){bl.push(new Uint8Array(v.buffer,v.byteOffset,v.byteLength));return{$b:bl.length-1,t:v.constructor.name}}
@@ -3005,7 +3011,7 @@ async function bkRestore(B){clearTimeout(ptm);clearTimeout(POS.t);POS.on=false;
   if(k==='libidx'){if(Array.isArray(v))for(const x of v)if(x&&x.key&&!seen.has(x.key)){seen.add(x.key);L2.push(x)}continue}
   if(k==='last'){lastB=v;continue}
   if(k==='sig'&&await idbGet('sig'))continue;
-  await idbSet(k,v);keys.add(k);n++}
+  GD.ui=Date.now();await idbSet(k,v);keys.add(k);n++}
  L2.sort((a,b)=>(b.opened||0)-(a.opened||0));await idbSet('libidx',L2);LIB.idx=L2;
  const hadLast=await idbGet('last');if(!hadLast&&lastB)await idbSet('last',lastB);
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
@@ -3021,7 +3027,7 @@ const APP={on:false,ev:null};
 const appStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true}catch(e){return false}};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();APP.ev=e});
 addEventListener('appinstalled',()=>{APP.ev=null;toast('ثُبّتت الأداة · تجدها على الشاشة الرئيسية')});
-(async()=>{try{if(window.top!==window||!('serviceWorker' in navigator)||!isSecureContext)return;
+APP.ready=(async()=>{try{if(window.top!==window||!('serviceWorker' in navigator)||!isSecureContext)return;
  const r=await fetch('manifest.webmanifest',{cache:'no-store'});if(!r.ok||!/json|manifest/.test(r.headers.get('content-type')||''))return;APP.on=true;
  const add=(t,a)=>{const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);document.head.appendChild(e)};
  add('link',{rel:'manifest',href:'manifest.webmanifest'});add('link',{rel:'apple-touch-icon',href:'icon-180.png'});
@@ -3040,6 +3046,138 @@ async function installApp(){
   <p class="rmsg"><b>انقل بياناتك:</b> ملفاتك وعلاماتك هنا لا تنتقل وحدها إلى التطبيق. احفظ نسخة احتياطية هنا، ثم في التطبيق اختر «ملف ← استعادة من نسخة احتياطية».</p>
   <div class="row"><button class="btn" data-a="bk">🛟 حفظ نسخة احتياطية الآن</button><span class="sp"></span><button class="btn" data-a="cancel">إغلاق</button><a class="btn primary" style="text-decoration:none" href="${APP_URL}" target="_blank" rel="noopener" data-a="go">فتح التطبيق</a></div>`);
  m.onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a==='bk')bkExport();if(a.dataset.a==='cancel'||a.dataset.a==='go')setTimeout(()=>m.remove(),50)}}
+/* ---------- sync with Google Drive (hidden app folder) ---------- */
+const GD_CID='',GD_SCOPE='https://www.googleapis.com/auth/drive.appdata',GDA='https://www.googleapis.com/drive/v3',GDU='https://www.googleapis.com/upload/drive/v3';
+const GD={mute:0,muteAt:0,cfg:{on:false,cid:'',email:'',last:0},M:{docs:{},seen:{},pos:{},pseen:{},del:{},last:null},tok:'',exp:0,st:'off',busy:false,again:false,t:0,boot:Date.now(),ui:0,gis:null,err:''};
+const GDKEY=/^(ann|pos|study|ask|ocr|docs|wmorig|lib):([\s\S]+)$/,GDPRE=['ann:','pos:','study:','ask:','ocr:','docs:','wmorig:'];
+['pointerdown','keydown','wheel','touchstart'].forEach(t=>addEventListener(t,()=>{GD.ui=Date.now()},{capture:true,passive:true}));
+const gdCid=()=>GD.cfg.cid||GD_CID;
+function hk(s){let a=2166136261,b=5381;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a^=c;a=Math.imul(a,16777619);b=(Math.imul(b,33)^c)>>>0}return(a>>>0).toString(36)+(b>>>0).toString(36)+s.length.toString(36)}
+function phash(u){let h=2166136261;const st=Math.max(1,Math.floor(u.length/262144));for(let i=0;i<u.length;i+=st){h^=u[i];h=Math.imul(h,16777619)}return u.length.toString(36)+'.'+(h>>>0).toString(36)}
+let gdMT=0;function gdSaveM(){clearTimeout(gdMT);gdMT=setTimeout(()=>idbPut('sync:meta',GD.M).catch(()=>{}),300)}
+/* only changes the person made count: opening a file on another device must not overwrite newer work */
+function gdMark(k,v){if(Date.now()-GD.ui>15000||(Date.now()<GD.mute&&GD.ui<GD.muteAt))return;
+ if(k==='last'){if(v&&v.key){GD.M.last={key:v.key,t:Date.now()};gdSaveM()}return}
+ const m=GDKEY.exec(k);if(!m)return;const key=m[2];
+ if(m[1]==='pos'){GD.M.pos[key]=Date.now();gdSaveM();gdSoon(45000);return}
+ GD.M.docs[key]=Date.now();if(m[1]==='lib'){if(v==null)GD.M.del[key]=Date.now();else delete GD.M.del[key]}
+ gdSaveM();gdSoon(12000)}
+function gdSoon(ms){if(!GD.cfg.on)return;clearTimeout(GD.t);GD.t=setTimeout(()=>gdSync(),ms)}
+const gdTokOk=()=>!!GD.tok&&Date.now()<GD.exp-90e3;
+function gdGis(){return GD.gis||(GD.gis=loadScript('https://accounts.google.com/gsi/client').then(()=>{if(!(window.google&&google.accounts&&google.accounts.oauth2))throw 0}).catch(e=>{GD.gis=null;throw e}))}
+function gdToken(inter){if(gdTokOk())return Promise.resolve(GD.tok);if(!inter)return Promise.reject({code:'need'});
+ return new Promise((res,rej)=>{if(!(window.google&&google.accounts&&google.accounts.oauth2))return rej({code:'gis'});
+  const tc=google.accounts.oauth2.initTokenClient({client_id:gdCid(),scope:GD_SCOPE,
+   callback:r=>{if(!r||r.error||!r.access_token)return rej({code:'denied'});GD.tok=r.access_token;GD.exp=Date.now()+(+r.expires_in||3600)*1000;try{localStorage.setItem('gd-tok',JSON.stringify({t:GD.tok,e:GD.exp}))}catch(e){}res(GD.tok)},
+   error_callback:e=>rej({code:'popup'})});
+  tc.requestAccessToken(GD.cfg.email?{prompt:'',login_hint:GD.cfg.email}:{})})}
+async function gdf(u,o={}){const tok=await gdToken(false);let r;try{r=await fetch(u,{...o,headers:{...(o.headers||{}),Authorization:'Bearer '+tok}})}catch(e){throw{code:'net'}}
+ if(r.status===401){GD.tok='';GD.exp=0;try{localStorage.removeItem('gd-tok')}catch(e){}throw{code:'need'}}
+ if(!r.ok)throw{code:'http',status:r.status};return r}
+async function gdList(){const out=[];let pt='';do{const j=await(await gdf(`${GDA}/files?spaces=appDataFolder&pageSize=1000&fields=nextPageToken,files(id,name,size)${pt?'&pageToken='+encodeURIComponent(pt):''}`)).json();out.push(...(j.files||[]));pt=j.nextPageToken||''}while(pt);return out}
+async function gdPut(byName,name,blob,mime){const f=byName.get(name);let j;
+ if(blob.size<=4.5e6){const bd='tawdih'+Math.random().toString(36).slice(2),meta=JSON.stringify(f?{}:{name,parents:['appDataFolder']});
+  const body=new Blob([`--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${bd}\r\nContent-Type: ${mime}\r\n\r\n`,blob,`\r\n--${bd}--`]);
+  j=await(await gdf(`${GDU}/files${f?'/'+f.id:''}?uploadType=multipart&fields=id,name`,{method:f?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body})).json()}
+ else{const r=await gdf(`${GDU}/files${f?'/'+f.id:''}?uploadType=resumable&fields=id,name`,{method:f?'PATCH':'POST',headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':mime},body:JSON.stringify(f?{}:{name,parents:['appDataFolder']})});
+  const loc=r.headers.get('Location');if(!loc)throw{code:'upload'};j=await(await gdf(loc,{method:'PUT',headers:{'Content-Type':mime},body:blob})).json()}
+ byName.set(name,{id:j.id||(f&&f.id),name});return j}
+const gdGet=async(byName,name,how)=>{const f=byName.get(name);if(!f)return null;const r=await gdf(`${GDA}/files/${f.id}?alt=media`);return how==='json'?r.json():how==='bytes'?new Uint8Array(await r.arrayBuffer()):r.blob()};
+async function gdDel(byName,name){const f=byName.get(name);if(f){await gdf(`${GDA}/files/${f.id}`,{method:'DELETE'}).catch(()=>{});byName.delete(name)}}
+function bkPack(entries){const bl=[],enc=entries.map(([k,v])=>[k,bkEnc(v,bl)]);const man={app:'tawdih-pdf',v:1,created:new Date().toISOString(),lib:0,ann:0,blobs:bl.map(b=>b.byteLength),entries:enc};
+ const jb=new TextEncoder().encode(JSON.stringify(man)),hd=new Uint8Array(20);hd.set(new TextEncoder().encode(BKM));new DataView(hd.buffer).setUint32(16,jb.length,true);return new Blob([hd,jb,...bl],{type:'application/octet-stream'})}
+async function gdPackDoc(key){const e=[];for(const p of GDPRE){const v=await idbGet(p+key);if(v!=null)e.push([p+key,v])}return bkPack(e)}
+async function gdApply(key,blob,o){const B=await bkParse(blob),got=new Set();
+ for(const [k,v] of B.entries){const p=GDPRE.find(x=>k===x+key);if(!p)continue;got.add(p);if(p==='pos:'?!o.pos:!o.content)continue;await idbPut(k,v)}
+ if(o.content)for(const p of GDPRE)if(p!=='pos:'&&!got.has(p)&&await idbGet(p+key)!=null)await idbPut(p+key,null)}
+function gdState(s){GD.st=s;const b=$('gdc');if(!b)return;b.hidden=!GD.cfg.on;b.dataset.s=s;
+ const t={ok:'متزامن مع Google Drive'+(GD.cfg.last?' · '+agoMin(GD.cfg.last):''),busy:'جارٍ المزامنة…',need:'اضغط لمتابعة المزامنة مع Google Drive',offline:'لا يوجد اتصال · ستتم المزامنة عند عودة الإنترنت',err:'تعذّرت المزامنة · اضغط للتفاصيل'}[s]||'المزامنة';b.title=t;b.setAttribute('aria-label',t)}
+const agoMin=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'الآن':m===1?'قبل دقيقة':m===2?'قبل دقيقتين':m<=10?`قبل ${m} دقائق`:m<60?`قبل ${m} دقيقة`:dayAgo(t)};
+function gdSub(){if(!GD.cfg.on)return'تابع ملفاتك وعلاماتك وخرائطك على كل أجهزتك';return GD.st==='need'?'اضغط لمتابعة المزامنة':GD.cfg.last?'آخر مزامنة: '+agoMin(GD.cfg.last):'مفعّلة'}
+async function gdSync(o={}){if(!GD.cfg.on||!APP.on)return;if(GD.busy){GD.again=true;return}
+ if(!navigator.onLine){gdState('offline');return}if(!gdTokOk()){gdState('need');return}
+ GD.busy=true;gdState('busy');clearTimeout(GD.t);let reOpen=false,posOpen=false,posPulled=false,news=0,gone=0,openLast=null;
+ try{const byName=new Map((await gdList()).map(f=>[f.name,f]));
+  let R=await gdGet(byName,'index.json','json').catch(()=>null);if(!R||typeof R.files!=='object'||!R.files)R={v:1,files:{},last:null};
+  const L=(await libIdx()).slice(),lm=new Map(L.map(x=>[x.key,x]));const M=GD.M;let idxCh=false,libCh=false;
+  const keys=new Set([...lm.keys(),...Object.keys(R.files),...Object.keys(M.del)]);
+  for(const key of keys){const l=lm.get(key),h=hk(key),pn='pdf-'+h+'.pdf',dn='doc-'+h+'.bin',lt=M.docs[key]||0,del=M.del[key]||0,lp=M.pos[key]||0;let r=R.files[key];
+   if(r&&r.del){if(l&&lt>r.del)r=null;else{if(l){L.splice(L.indexOf(l),1);lm.delete(key);libCh=true;gone++;await idbPut('lib:'+key,null)}continue}}
+   if(!l){if(!r)continue;
+    if(del&&del>=(r.t||0)){await gdDel(byName,pn);await gdDel(byName,dn);R.files[key]={del};idxCh=true;continue}
+    const bytes=await gdGet(byName,pn,'bytes');if(!bytes)continue;await idbPut('lib:'+key,{bytes,name:r.name});
+    const e={key,name:r.name,size:bytes.length,n:r.n||0,added:r.added||Date.now(),opened:r.opened||0};L.push(e);lm.set(key,e);libCh=true;news++;delete M.del[key];
+    const db=await gdGet(byName,dn,'blob');if(db)await gdApply(key,db,{content:true,pos:true});M.docs[key]=r.t||0;M.seen[key]=r.t||0;M.pos[key]=M.pseen[key]=r.pt||0;continue}
+   const lib=await idbGet('lib:'+key);if(!lib||!lib.bytes)continue;
+   const meta={name:l.name,size:l.size,n:l.n,added:l.added,opened:l.opened};
+   if(!r){const ph=phash(lib.bytes);await gdPut(byName,pn,new Blob([lib.bytes]),'application/pdf');await gdPut(byName,dn,await gdPackDoc(key),'application/octet-stream');
+    R.files[key]={...meta,t:lt||1,pt:lp,ph};idxCh=true;M.seen[key]=lt||1;M.pseen[key]=lp;continue}
+   const seen=M.seen[key]||0,pseen=M.pseen[key]||0,rt=r.t||0,rp=r.pt||0;
+   const pushC=lt>seen&&lt>=rt,pullC=!pushC&&rt>seen&&rt>lt,pushP=lp>pseen&&lp>rp,pullP=!pushP&&rp>pseen&&rp>lp;
+   let ph=r.ph,bytes=lib.bytes;
+   if(pullC||pullP){if(pullC&&r.ph&&r.ph!==phash(lib.bytes)){const nb=await gdGet(byName,pn,'bytes');if(nb){bytes=nb;await idbPut('lib:'+key,{bytes:nb,name:r.name||l.name});l.size=nb.length}}
+    const db=await gdGet(byName,dn,'blob');
+    const posOk=pullP&&!(key===S.key&&GD.ui>GD.boot);
+    if(db)await gdApply(key,db,{content:pullC,pos:posOk});
+    if(key===S.key){if(posOk)posPulled=true;if(pullC)reOpen=true;else if(posOk)posOpen=true}
+    if(pullC){M.docs[key]=rt;if(r.name)l.name=r.name;news++}if(pullP)M.pos[key]=rp}
+   if(pushC||pushP){if(pushC){ph=phash(bytes);if(ph!==r.ph)await gdPut(byName,pn,new Blob([bytes]),'application/pdf')}await gdPut(byName,dn,await gdPackDoc(key),'application/octet-stream')}
+   const nt=pushC?lt:rt,np=pushP?lp:rp;
+   if(pushC||pushP||r.name!==l.name||r.opened!==l.opened){R.files[key]={...r,...meta,name:l.name,t:nt,pt:np,ph};idxCh=true}
+   M.seen[key]=nt;M.pseen[key]=np}
+  const ml=M.last,rl=R.last;
+  if(ml&&(!rl||ml.t>rl.t)&&lm.has(ml.key)){R.last=ml;idxCh=true}
+  else if(rl&&(!ml||rl.t>ml.t)){M.last=rl;if(o.boot&&GD.ui<GD.boot+500&&lm.has(rl.key)&&rl.key!==S.key)openLast=rl.key}
+  if(idxCh)await gdPut(byName,'index.json',new Blob([JSON.stringify(R)],{type:'application/json'}),'application/json');
+  if(libCh){L.sort((a,b)=>(b.opened||0)-(a.opened||0));await idbPut('libidx',L);LIB.idx=L}
+  GD.cfg.last=Date.now();await idbPut('sync:cfg',GD.cfg);await idbPut('sync:meta',M);GD.err='';gdState('ok');
+  GD.mute=Date.now()+4000;GD.muteAt=Date.now();
+  if(posPulled&&!reOpen)GD.mute=0;
+  if(openLast){const x=lm.get(openLast);await libOpen(openLast);toast(`فُتح «${x.name}» حيث توقفت على جهازك الآخر`)}
+  else if(reOpen&&S.bytes&&!S.sample){const v=await idbGet('lib:'+S.key);if(!posPulled)posNow();POS.on=false;await load(new Uint8Array(v&&v.bytes||S.bytes),S.name,{key:S.key,quiet:true});toast('وصلت تحديثات هذا الملف من جهازك الآخر')}
+  else if(posOpen){posRestore(await posGet(S.key))}
+  if(!openLast&&!reOpen&&(news||gone))toast(`المزامنة: ${news?`وصل ${news} تحديث من أجهزتك الأخرى`:''}${news&&gone?' · ':''}${gone?`حُذف ${gone} ملف من «ملفاتي»`:''}`);
+ }catch(e){if(e&&e.code==='need')gdState('need');else if(e&&e.code==='net'){gdState(navigator.onLine?'err':'offline');GD.err='تعذّر الوصول إلى Google Drive'}
+  else{console.error(e);GD.err=e&&e.status===403?'رفض Google Drive الطلب (403)':e&&e.status===507?'امتلأت مساحة Google Drive':'حدث خطأ أثناء المزامنة';gdState('err')}}
+ finally{GD.busy=false;if(GD.again){GD.again=false;gdSoon(1500)}}}
+async function gdConnect(btn){if(btn){btn.disabled=true}
+ try{await gdToken(true);GD.cfg.on=true;
+  try{const j=await(await gdf(`${GDA}/about?fields=user(emailAddress,displayName)`)).json();if(j&&j.user)GD.cfg.email=j.user.emailAddress||'';}catch(e){}
+  await idbPut('sync:cfg',GD.cfg);gdState('busy');await gdSync();if(GD.st==='ok')toast('المزامنة مفعّلة · ملفاتك في «ملفاتي» تتزامن الآن مع Google Drive');return true}
+ catch(e){toast(e&&e.code==='popup'?'لم تُفتح نافذة Google · اسمح بالنوافذ المنبثقة ثم حاول مجدداً':e&&e.code==='gis'?'تعذّر تحميل تسجيل الدخول من Google · تحقق من الإنترنت':'لم يكتمل الربط مع Google');return false}
+ finally{if(btn)btn.disabled=false}}
+async function gdOff(){GD.cfg.on=false;try{if(GD.tok&&window.google&&google.accounts&&google.accounts.oauth2)google.accounts.oauth2.revoke(GD.tok,()=>{})}catch(e){}
+ GD.tok='';GD.exp=0;try{localStorage.removeItem('gd-tok')}catch(e){}await idbPut('sync:cfg',GD.cfg);gdState('off');toast('أُوقفت المزامنة على هذا الجهاز · ملفاتك باقية هنا وفي Drive')}
+$('gdc').onclick=async e=>{if(GD.st==='need'){if(!(window.google&&google.accounts&&google.accounts.oauth2)){gdGis().catch(()=>{});toast('جارٍ التحضير · اضغط مرة أخرى');return}
+  try{await gdToken(true);gdSync()}catch(err){toast('لم يكتمل تسجيل الدخول إلى Google')}return}gdModal()};
+async function gdModal(){
+ if(!APP.on){const m=modal(`<h3>☁️ المزامنة مع Google Drive</h3><p class="rmsg">المزامنة تعمل في التطبيق المثبّت، لأن تسجيل الدخول إلى Google لا يعمل داخل صفحة claude.ai.</p>
+  <p class="rmsg"><a href="${APP_URL}" target="_blank" rel="noopener" dir="ltr">${APP_URL.replace(/^https:\/\/|\/$/g,'')}</a></p>
+  <div class="row"><span class="sp"></span><button class="btn" data-a="cancel">إغلاق</button><a class="btn primary" style="text-decoration:none" href="${APP_URL}" target="_blank" rel="noopener" data-a="go">فتح التطبيق</a></div>`);
+  m.onclick=e=>{const a=e.target.closest('[data-a]');if(a)setTimeout(()=>m.remove(),50)};return}
+ if(!gdCid()){const m=modal(`<h3>☁️ المزامنة مع Google Drive</h3><p class="rmsg">تحتاج المزامنة إعداداً لمرة واحدة: معرّف التطبيق من Google (Client ID). الصقه هنا:</p>
+  <input class="rng" data-i="c" dir="ltr" placeholder="xxxxxxxx.apps.googleusercontent.com"><div class="row"><span class="sp"></span><button class="btn" data-a="cancel">إلغاء</button><button class="btn primary" data-a="ok">حفظ</button></div>`);
+  m.onclick=async e=>{const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a==='ok'){const v=m.querySelector('input').value.trim();if(!/^[\w-]+\.apps\.googleusercontent\.com$/.test(v)){toast('المعرّف غير صحيح');return}GD.cfg.cid=v;await idbPut('sync:cfg',GD.cfg);m.remove();gdModal();return}m.remove()};return}
+ gdGis().catch(()=>{});
+ const L=await libIdx(),on=GD.cfg.on;
+ const m=modal(`<h3>☁️ المزامنة مع Google Drive</h3>
+  ${on?`<div class="gds"><b>${GD.st==='need'?'⚠︎ تحتاج لمسة لمتابعة المزامنة':GD.st==='err'?'⚠︎ '+esc(GD.err||'تعذّرت المزامنة'):GD.st==='offline'?'لا يوجد اتصال بالإنترنت':GD.st==='busy'?'جارٍ المزامنة…':'✓ المزامنة تعمل'}</b><small>${GD.cfg.email?'<bdi dir="ltr">'+esc(GD.cfg.email)+'</bdi> · ':''}${L.length} ملف في «ملفاتي»${GD.cfg.last?' · آخر مزامنة '+agoMin(GD.cfg.last):''}</small></div>`
+   :`<p class="rmsg">اربط حسابك في Google مرة واحدة على كل جهاز، فتجد على جميع أجهزتك نفس الملفات والعلامات والخرائط الذهنية، وتفتح من حيث توقفت.</p>`}
+  <ul class="rmsg ist"><li>تشمل المزامنة الملفات المحفوظة في «ملفاتي». احفظ الملف هناك ليتزامن.</li><li>تُحفظ في مجلد خاص بالأداة داخل Google Drive، لا يظهر بين ملفاتك ولا تستطيع الأداة رؤية ملفاتك الأخرى.</li><li>تتم تلقائياً أثناء العمل. وإن مرّ وقت طويل قد تطلب لمسة على أيقونة السحابة ☁︎ في الأعلى.</li></ul>
+  <div class="row">${on?'<button class="btn" data-a="off">إيقاف على هذا الجهاز</button>':''}<span class="sp"></span><button class="btn" data-a="cancel">إغلاق</button>
+  <button class="btn primary" data-a="${on?'now':'on'}">${on?(GD.st==='need'?'متابعة المزامنة':'مزامنة الآن'):'ربط حساب Google'}</button></div>`);
+ m.onclick=async e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;
+  if(k==='cancel'){m.remove();return}if(k==='off'){m.remove();gdOff();return}
+  if(!(window.google&&google.accounts&&google.accounts.oauth2)&&(k==='on'||!gdTokOk())){try{await gdGis()}catch(err){toast('تعذّر تحميل تسجيل الدخول من Google · تحقق من الإنترنت');return}toast('اضغط الزر مرة أخرى');return}
+  if(k==='on'){if(await gdConnect(a))m.remove();return}
+  if(k==='now'){if(!gdTokOk()){try{await gdToken(true)}catch(err){toast('لم يكتمل تسجيل الدخول إلى Google');return}}m.remove();gdSync()}}}
+(async()=>{try{const c=await idbGet('sync:cfg');if(c&&typeof c==='object')GD.cfg={...GD.cfg,...c};const mt=await idbGet('sync:meta');if(mt&&typeof mt==='object')for(const k in GD.M)if(mt[k])GD.M[k]=typeof GD.M[k]==='object'&&GD.M[k]&&!('t' in mt[k])?{...mt[k],...GD.M[k]}:mt[k];
+ const tk=JSON.parse(localStorage.getItem('gd-tok')||'null');if(tk&&tk.t&&tk.e>Date.now()){GD.tok=tk.t;GD.exp=tk.e}}catch(e){}
+ await BOOTP;await APP.ready;if(!GD.cfg.on)return;if(!APP.on){gdState('off');return}gdGis().catch(()=>{});
+ if(gdTokOk())gdSync({boot:true});else gdState('need');
+ setInterval(()=>{if(document.visibilityState==='visible'&&gdTokOk())gdSync()},180000);
+ document.addEventListener('visibilitychange',()=>{if(!GD.cfg.on||!gdTokOk())return;if(document.visibilityState==='hidden'){const d=Object.keys(GD.M.docs).some(k=>GD.M.docs[k]>(GD.M.seen[k]||0))||Object.keys(GD.M.pos).some(k=>GD.M.pos[k]>(GD.M.pseen[k]||0));if(d)gdSync()}else gdSync()});
+ addEventListener('online',()=>{if(gdTokOk())gdSync()})})();
 function fixUrl(u){let m;
  if(m=u.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/i))return`https://raw.githubusercontent.com/${m[1]}/${m[2]}/${m[3]}`;
  if(m=u.match(/^https?:\/\/drive\.google\.com\/(?:file\/d\/|open\?id=)([\w-]+)/i))return`https://drive.google.com/uc?export=download&id=${m[1]}`;
