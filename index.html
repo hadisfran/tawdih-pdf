@@ -229,7 +229,7 @@ header{gap:6px;padding-bottom:6px}
 .mmtxt{width:100%;min-height:220px;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;font-size:16px;background:var(--soft);color:var(--ink)}
 #bkbtn{position:fixed;z-index:31;width:44px;height:44px;border:0;border-radius:50%;background:var(--ink);color:var(--bar);padding:0;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;opacity:.9;transition:opacity .15s,transform .15s}#bkbtn:hover{opacity:1;transform:scale(1.08)}#bkbtn[hidden]{display:none}#bkbtn i{position:absolute;top:-5px;inset-inline-end:-5px;min-width:18px;height:18px;border-radius:9px;background:var(--bar);color:var(--ink);font:700 11px/18px system-ui,sans-serif;font-style:normal;padding:0 4px;box-shadow:0 0 0 1.5px var(--ink)}
 #mmbar .mmsep{display:inline-block;width:1px;min-width:1px;padding:0!important;height:22px;align-self:center;background:var(--line);margin:0 2px;opacity:.7}#mmbar button{white-space:nowrap}
-#mmbar{position:fixed;left:50%;transform:translateX(-50%);z-index:31;display:flex;gap:6px;align-items:center;background:var(--bar);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:5px 6px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-width:calc(100vw - 32px)}
+#mmbar{position:fixed;left:50%;transform:translateX(-50%);z-index:31;display:flex;gap:6px;align-items:center;background:var(--bar);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:5px 6px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-width:calc(100vw - 32px);flex-wrap:wrap;justify-content:center}#mmbar.im{width:min(440px,calc(100vw - 32px))}#mmbar .mmbr{flex-basis:100%;height:0}
 #mmbar button{height:34px;border:0;border-radius:8px;background:var(--soft);color:var(--ink);font:inherit;font-size:14px;padding:0 12px;cursor:pointer}
 #mmbar span{font-size:13px;color:var(--mute);padding:0 4px}
 #mmbar button[aria-pressed=true]{background:var(--ink);color:var(--bar)}
@@ -830,10 +830,10 @@ function mmOpen(ann){if(!S.pdf&&!S.pm.length){toast('افتح ملف PDF أول�
  el.querySelector('.win').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c!==undefined&&INK.t&&INK.t!=='er'){INK.c=b.dataset.c||'#1f2937';render();return}if(b.dataset.c!==undefined){push();if(b.dataset.c)sel.c=b.dataset.c;else delete sel.c;render();return}if(b.dataset.m)act(b.dataset.m)};
  lay.onchange=()=>{push();m.lay=lay.value;render()};
  addEventListener('resize',render);requestAnimationFrame(()=>{render();if(!ann&&!coarse)focusText(true)})}
-function mmSync(){const a=selAnn(),kind=!a||S.multi.size?'':a.type==='hl'?'hl':a.type==='audio'?'au':a.type==='img'&&a.mm?'mm':a.type==='img'?'im':a.type==='table'?'tb':(a.type==='shape'&&!isArrowShp(a))||a.type==='rect'||a.type==='ellipse'?'fl':'';let b=$('mmbar');if(!kind){if(b)b.hidden=true;return}
- if(!b){b=document.createElement('div');b.id='mmbar';b.onclick=e=>{const t=e.target.closest('button');if(!t)return;const a=selAnn();if(!a)return;const x=t.dataset.b;if(x==='mm'&&a.mm)mmOpen(a);else if(x==='tb'&&a.type==='table')tblOpen(a);else if(x==='tr'&&a.type==='hl')trAnn(a);else if(x==='ask'&&a.type==='hl')askAnn(a);else if(x==='aup'&&a.type==='audio')auPlay(a);else if(x==='aud'&&a.type==='audio')auSave(a);else if(x==='aux'&&a.type==='audio')auDel(a);else if(FILLS[x]){snap();a.fl=x;redraw(a.page)}else if(x==='stx')shpTextModal(a);else if(x==='im+')imgScale(a,1.12);else if(x==='im-')imgScale(a,1/1.12);else if(x==='imw')imgScale(a,0);else if(x==='sz+')shpScale(a,1.12);else if(x==='sz-')shpScale(a,1/1.12)};document.body.appendChild(b)}
- const key=kind+(kind==='im'?imgPct(a):kind==='fl'?(a.fl||'none'):kind==='au'?a.id+(AUD.id===a.id&&AUD.on?1:0):'');if(b.dataset.k!==key){b.dataset.k=key;b.innerHTML=kind==='im'?`<span style="white-space:nowrap">🖼️ الحجم</span><button data-b="im-" title="تصغير الصورة" aria-label="تصغير الصورة">－</button><span dir="ltr" style="min-width:44px;text-align:center;color:var(--ink)">${imgPct(a)}%</span><button data-b="im+" title="تكبير الصورة" aria-label="تكبير الصورة">＋</button><span class="mmsep"></span><button data-b="imw">↔ بعرض الصفحة</button>`:kind==='hl'?'<button data-b="tr">🌐 ترجمة النص المظلل</button><button data-b="ask">💬 اسأل عنه</button>':kind==='au'?`<span>🎙️ ${fmtDur(a.dur)}${a.text?' · '+esc(a.text):''}</span><button data-b="aup">${AUD.id===a.id&&AUD.on?'⏸ إيقاف':'▶ تشغيل'}</button><button data-b="aud">⬇ تنزيل</button><button data-b="aux">🗑 حذف</button>`:kind==='mm'?'<button data-b="mm">✏️ تعديل الخريطة الذهنية</button>':kind==='tb'?'<button data-b="tb">✏️ تعديل الجدول</button>':'<button data-b="stx">📝 نص</button><span class="mmsep"></span><button data-b="sz-" title="تصغير الشكل" aria-label="تصغير الشكل">－</button><button data-b="sz+" title="تكبير الشكل" aria-label="تكبير الشكل">＋</button><span class="mmsep"></span><span>التعبئة:</span>'+Object.keys(FILLS).map(k=>`<button data-b="${k}" aria-pressed="${(a.fl||'none')===k}">${FLS[k]}</button>`).join('')}
- b.hidden=false;b.style.top=($('viewer').getBoundingClientRect().top+10)+'px'}
+function mmSync(){const a=selAnn(),kind=S.multi.size?(S.anns.some(x=>x.type==='pen'&&S.multi.has(x.id))?'hw':''):!a?'':a.type==='hl'?'hl':a.type==='audio'?'au':a.type==='img'&&a.mm?'mm':a.type==='img'?'im':a.type==='table'?'tb':(a.type==='shape'&&!isArrowShp(a))||a.type==='rect'||a.type==='ellipse'?'fl':'';let b=$('mmbar');if(!kind){if(b)b.hidden=true;return}
+ if(!b){b=document.createElement('div');b.id='mmbar';b.oninput=e=>{if(!e.target.matches('[data-r]'))return;const a=selAnn();if(a&&a.type==='img')imgRot(a,+e.target.value,1)};b.addEventListener('change',e=>{if(e.target.matches('[data-r]'))b._rs=0});b.onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.b==='hw'){hwOpen();return}const a=selAnn();if(!a)return;const x=t.dataset.b;if(x==='mm'&&a.mm)mmOpen(a);else if(x==='tb'&&a.type==='table')tblOpen(a);else if(x==='tr'&&a.type==='hl')trAnn(a);else if(x==='ask'&&a.type==='hl')askAnn(a);else if(x==='aup'&&a.type==='audio')auPlay(a);else if(x==='aud'&&a.type==='audio')auSave(a);else if(x==='aux'&&a.type==='audio')auDel(a);else if(FILLS[x]){snap();a.fl=x;redraw(a.page)}else if(x==='stx')shpTextModal(a);else if(x==='im+')imgScale(a,1.12);else if(x==='im-')imgScale(a,1/1.12);else if(x==='imw')imgScale(a,0);else if(x==='irl')imgRot(a,(a.rot||0)-90);else if(x==='irr')imgRot(a,(a.rot||0)+90);else if(x==='ir0')imgRot(a,0);else if(x==='sz+')shpScale(a,1.12);else if(x==='sz-')shpScale(a,1/1.12)};document.body.appendChild(b)}
+ const key=kind+(kind==='im'?imgPct(a):kind==='fl'?(a.fl||'none'):kind==='au'?a.id+(AUD.id===a.id&&AUD.on?1:0):'');if(b.dataset.k!==key){b.dataset.k=key;b.innerHTML=kind==='hw'?'<button data-b="hw">✍️ تحويل خط اليد إلى نص مطبوع</button>':kind==='im'?`<span style="white-space:nowrap">🖼️ الحجم</span><button data-b="im-" title="تصغير الصورة" aria-label="تصغير الصورة">－</button><span dir="ltr" style="min-width:44px;text-align:center;color:var(--ink)">${imgPct(a)}%</span><button data-b="im+" title="تكبير الصورة" aria-label="تكبير الصورة">＋</button><span class="mmsep"></span><button data-b="imw">↔ بعرض الصفحة</button><i class="mmbr"></i><span style="white-space:nowrap">🔄 التدوير</span><button data-b="irl" title="تدوير 90° عكس عقارب الساعة" aria-label="تدوير 90 درجة عكس عقارب الساعة">⟲</button><input type="range" data-r min="-180" max="180" step="1" value="${a.rot||0}" aria-label="زاوية التدوير" style="width:96px"><span data-rv dir="ltr" style="min-width:38px;text-align:center;color:var(--ink)">${a.rot||0}°</span><button data-b="irr" title="تدوير 90° مع عقارب الساعة" aria-label="تدوير 90 درجة مع عقارب الساعة">⟳</button><button data-b="ir0" dir="ltr" title="إلغاء التدوير">0°</button>`:kind==='hl'?'<button data-b="tr">🌐 ترجمة النص المظلل</button><button data-b="ask">💬 اسأل عنه</button>':kind==='au'?`<span>🎙️ ${fmtDur(a.dur)}${a.text?' · '+esc(a.text):''}</span><button data-b="aup">${AUD.id===a.id&&AUD.on?'⏸ إيقاف':'▶ تشغيل'}</button><button data-b="aud">⬇ تنزيل</button><button data-b="aux">🗑 حذف</button>`:kind==='mm'?'<button data-b="mm">✏️ تعديل الخريطة الذهنية</button>':kind==='tb'?'<button data-b="tb">✏️ تعديل الجدول</button>':'<button data-b="stx">📝 نص</button><span class="mmsep"></span><button data-b="sz-" title="تصغير الشكل" aria-label="تصغير الشكل">－</button><button data-b="sz+" title="تكبير الشكل" aria-label="تكبير الشكل">＋</button><span class="mmsep"></span><span>التعبئة:</span>'+Object.keys(FILLS).map(k=>`<button data-b="${k}" aria-pressed="${(a.fl||'none')===k}">${FLS[k]}</button>`).join('')}
+ b.classList.toggle('im',kind==='im');b.hidden=false;b.style.top=($('viewer').getBoundingClientRect().top+10)+'px'}
 
 /* ---------- text format bar ---------- */
 S.tf=(()=>{try{const v=JSON.parse(ls.get('pdfann-tf')||'{}');return v&&typeof v==='object'?v:{}}catch(e){return{}}})();
@@ -1613,6 +1613,51 @@ function shpTextModal(a){if(!a)return;const tc0=a.tc||'';
 function shpScale(a,f){const[[x1,y1],[x2,y2]]=a.pts,cx=(x1+x2)/2,cy=(y1+y2)/2,d=S.dims[a.page],nw=Math.abs(x2-x1)*f,nh=Math.abs(y2-y1)*f;
  if(f<1&&(nw<14||nh<14))return;if(d&&f>1&&(nw>d[0]*1.2||nh>d[1]*1.2))return;snap();a.pts=[[cx+(x1-cx)*f,cy+(y1-cy)*f],[cx+(x2-cx)*f,cy+(y2-cy)*f]];redraw(a.page);changed()}
 /* image size: % of page width; f=0 fits the page width (margins kept) */
+/* ---------- handwriting → typed text ---------- */
+function hwStrokes(){return S.anns.filter(a=>a.type==='pen'&&S.multi.has(a.id))}
+function hwRender(L){let u=null;L.forEach(a=>{const b=bbox(a);u=u?[Math.min(u[0],b[0]),Math.min(u[1],b[1]),Math.max(u[2],b[2]),Math.max(u[3],b[3])]:b});
+ const pad=14,w=u[2]-u[0],h=u[3]-u[1],k=Math.max(1,Math.min(5,1000/Math.max(w,h,1))),cv=document.createElement('canvas');cv.width=Math.round((w+pad*2)*k);cv.height=Math.round((h+pad*2)*k);
+ const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.strokeStyle='#000';x.lineCap=x.lineJoin='round';
+ L.forEach(a=>{x.lineWidth=Math.max(2.5,Math.min(a.w,5))*k;x.beginPath();a.pts.forEach((q,i)=>{const X=(q[0]-u[0]+pad)*k,Y=(q[1]-u[1]+pad)*k;i?x.lineTo(X,Y):x.moveTo(X,Y)});if(a.pts.length===1)x.lineTo((a.pts[0][0]-u[0]+pad)*k+.5,(a.pts[0][1]-u[1]+pad)*k);x.stroke()});
+ return{cv,u}}
+async function hwRecognize(L,lang,cv,eng){
+ /* 1) the device's own handwriting recogniser (Chrome on ChromeOS / Android) works offline from the strokes */
+ if(eng!=='ocr'&&navigator.createHandwritingRecognizer&&window.HandwritingStroke){try{const q=navigator.queryHandwritingRecognizer?await navigator.queryHandwritingRecognizer({languages:[lang]}):{};
+  if(q){const r=await navigator.createHandwritingRecognizer({languages:[lang]}),d=r.startDrawing({recognitionType:'text',inputType:'touch'});let t=0;
+   L.forEach(a=>{const st=new HandwritingStroke();a.pts.forEach(p=>st.addPoint({x:p[0],y:p[1],t:t+=8}));t+=300;d.addStroke(st)});
+   const res=await d.getPrediction();d.clear&&d.clear();r.finish&&r.finish();if(res&&res[0]&&res[0].text&&res[0].text.trim())return{t:res[0].text.trim(),eng:'device'}}}catch(e){}}
+ /* 2) Claude reads the handwriting image (inside claude.ai) */
+ if(eng!=='ocr'){const sm=await trSample();if(sm){try{const lim=sm.limits?await sm.limits():{};if(lim&&lim.images){const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+  const r=await sm('The image shows handwriting written with a pen or finger on a PDF page. Transcribe it exactly as written ('+(lang==='ar'?'it is most likely Arabic':'it is most likely English')+'; keep the original language, spelling and line breaks, fix nothing). Reply with the transcribed text only, no quotes or comments. If nothing is legible reply with an empty message.',{images:[blob],modelTier:'default',cache:false});
+  const t=(r&&r.text||'').trim();if(t)return{t,eng:'claude'}}}catch(e){}}}
+ /* 3) offline OCR fallback (weaker on handwriting) */
+ const w=await ocrWorker(),{data}=await w.recognize(cv);return{t:(data.text||'').replace(/[‎‏‪-‮⁦-⁩]/g,'').replace(/\n{2,}/g,'\n').trim(),eng:'ocr'}}
+function hwOpen(){const L=hwStrokes();if(!L.length){toast('حدّد كتابة القلم أولاً بأداة التحديد الحر (اللاسو)');return}
+ const page=L[0].page,{cv,u}=hwRender(L);if($('mmbar'))$('mmbar').hidden=true;let lang=ls.get('hw-lang')||'ar',run=0;
+ const m=modal(`<h3>✍️ تحويل خط اليد إلى نص مطبوع</h3><div style="background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center"><img alt="خط اليد المحدد" style="max-width:100%;max-height:150px"></div>
+  <div class="row" style="gap:6px"><span>لغة الكتابة</span><button class="btn" data-l="ar">عربي</button><button class="btn" data-l="en">English</button><span class="sp"></span><button class="btn" data-a="again" title="أعد المحاولة">↻ أعد القراءة</button></div>
+  <p class="rmsg" data-i="st">جارٍ قراءة خط اليد…</p>
+  <textarea dir="auto" rows="3" style="width:100%;min-height:80px;resize:vertical;font-size:17px;padding:8px" placeholder="سيظهر النص هنا، ويمكنك تصحيحه قبل الإدراج"></textarea>
+  <label class="row" style="gap:8px;justify-content:flex-start"><input type="checkbox" data-i="del" checked> احذف خط اليد بعد التحويل</label>
+  <div class="row"><span class="sp"></span><button class="btn" data-a="cancel">إلغاء</button><button class="btn primary" data-a="ok" disabled>إدراج النص</button></div>`);
+ m.querySelector('img').src=cv.toDataURL();const ta=m.querySelector('textarea'),st=m.querySelector('[data-i=st]'),ok=m.querySelector('[data-a=ok]');
+ const LBL={device:'قرأه التعرف على خط اليد في جهازك',claude:'قرأه Claude',ocr:'قرأه التعرف الضوئي دون اتصال، وقد يخطئ في خط اليد فراجعه'};
+ const go=async eng=>{const g=++run;m.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));st.textContent='جارٍ قراءة خط اليد…';ok.disabled=true;
+  try{const r=await hwRecognize(L,lang,cv,eng);if(g!==run||!m.isConnected)return;if(r.t){ta.value=r.t;st.textContent='✓ '+LBL[r.eng]+'. صحّح النص إن لزم ثم اضغط «إدراج النص».'}else st.textContent='لم أتمكن من قراءة الكتابة. اكتب النص بنفسك أو أعد المحاولة بخط أوضح.'}
+  catch(e){if(g===run)st.textContent='تعذّرت القراءة (تحتاج المرة الأولى اتصالاً بالإنترنت لتنزيل أداة التعرف). يمكنك كتابة النص يدوياً.'}
+  if(g===run)ok.disabled=false};
+ ta.oninput=()=>{ok.disabled=!ta.value.trim()};
+ m.onclick=e=>{const l=e.target.closest('[data-l]');if(l){lang=l.dataset.l;ls.set('hw-lang',lang);go();return}const b=e.target.closest('[data-a]');if(!b)return;const k=b.dataset.a;
+  if(k==='cancel'){run++;m.remove();return}if(k==='again'){go();return}
+  if(k==='ok'){const t=ta.value.trim();if(!t)return;snap();const n=t.split('\n').length,fs=Math.round(Math.max(10,Math.min(48,(u[3]-u[1])/n/1.45)));
+   const a={id:uid(),type:'text',page,x:u[0],y:u[1],color:L[0].color,fs,text:t};measure(a);if(AR.test(t))a.x=Math.max(0,u[2]-a.tw);
+   if(m.querySelector('[data-i=del]').checked){const ids=new Set(L.map(x=>x.id));S.anns=S.anns.filter(x=>!ids.has(x.id))}
+   S.anns.push(a);S.multi.clear();S.sel=a.id;run++;m.remove();redraw(page);renderList();changed();toast('أُدرج النص المطبوع · اسحبه لنقله أو المسه مرتين لتعديله')}};
+ go()}
+function imgExt(a){const r=(a.rot||0)*Math.PI/180,c=Math.abs(Math.cos(r)),s=Math.abs(Math.sin(r));return[(a.w*c+a.h*s)/2,(a.w*s+a.h*c)/2]}
+function imgRot(a,deg,live){deg=((Math.round(deg)%360)+540)%360-180;if(deg===-180)deg=180;const b=$('mmbar');
+ if(!live||!b||!b._rs){snap();if(b&&live)b._rs=1}if(deg)a.rot=deg;else delete a.rot;redraw(a.page);changed();
+ if(b){const r=b.querySelector('[data-r]'),v=b.querySelector('[data-rv]');if(r&&!live)r.value=deg;if(v)v.textContent=deg+'°'}}
 function imgPct(a){const d=S.dims[a.page];return d?Math.round(a.w/d[0]*100):100}
 function imgScale(a,f){const d=S.dims[a.page];if(!d)return;const cx=a.x+a.w/2,cy=a.y+a.h/2;let nw=f?a.w*f:d[0]*.9;
  if(nw<16||nw/a.w*a.h<16)return;if(f>1&&(nw>d[0]*1.5||nw/a.w*a.h>d[1]*1.5))return;snap();const nh=a.h*nw/a.w;a.w=nw;a.h=nh;
@@ -1674,7 +1719,7 @@ function bbox(a){
  if(a.type==='text')return[a.x,a.y,a.x+a.tw,a.y+a.th];
  if(a.type==='note')return[a.x,a.y-28,a.x+28,a.y];
  if(a.type==='audio')return[a.x,a.y,a.x+AUW,a.y+AUH];
- if(a.type==='img')return[a.x,a.y,a.x+a.w,a.y+a.h];
+ if(a.type==='img'){if(!a.rot)return[a.x,a.y,a.x+a.w,a.y+a.h];const[ex,ey]=imgExt(a),cx=a.x+a.w/2,cy=a.y+a.h/2;return[cx-ex,cy-ey,cx+ex,cy+ey]}
  if(a.type==='stamp'){const[w,h]=stampDims(a);return[a.x,a.y,a.x+w,a.y+h]}
  let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;(a.type==='shape'&&a.k==='carrow'?a.pts.concat([(([qx,qy])=>[(a.pts[0][0]+a.pts[1][0])/4+qx/2,(a.pts[0][1]+a.pts[1][1])/4+qy/2])(shpCtrl(a))]):a.pts).forEach(([x,y])=>{x1=Math.min(x1,x);y1=Math.min(y1,y);x2=Math.max(x2,x);y2=Math.max(y2,y)});
  const m=(a.type==='hl'?a.w*3:a.w)/2;return[x1-m,y1-m,x2+m,y2+m];
@@ -1701,7 +1746,7 @@ function draw(ctx,a){
  else if(a.type==='text'){fontReady(a);ctx.font=fontOf(a);ctx.textBaseline='top';const rtl=AR.test(a.text);ctx.direction=rtl?'rtl':'ltr';const al=a.al||(rtl?'r':'l');ctx.textAlign=al==='r'?'right':al==='c'?'center':'left';
   const ax=al==='r'?a.x+a.tw:al==='c'?a.x+a.tw/2:a.x,lh=a.fs*LH(a),pad=a.fs*(LH(a)-1.25)/2+a.fs*.1;
   textLines(a).forEach((l,i)=>{const y=a.y+i*lh+pad;ctx.fillText(l,ax,y);if(a.ul&&l){const w=ctx.measureText(l).width,x0=al==='r'?ax-w:al==='c'?ax-w/2:ax;ctx.fillRect(x0,y+a.fs*1.08,w,Math.max(.8,a.fs*.06))}})}
- else if(a.type==='img'){const im=getImg(a.src);if(im.complete&&im.naturalWidth)ctx.drawImage(im,a.x,a.y,a.w,a.h)}
+ else if(a.type==='img'){const im=getImg(a.src);if(im.complete&&im.naturalWidth){if(a.rot){ctx.save();ctx.translate(a.x+a.w/2,a.y+a.h/2);ctx.rotate(a.rot*Math.PI/180);ctx.drawImage(im,-a.w/2,-a.h/2,a.w,a.h);ctx.restore()}else ctx.drawImage(im,a.x,a.y,a.w,a.h)}}
  else if(a.type==='shape')drawShape(ctx,a);
  if(a.tx&&(a.type==='rect'||a.type==='ellipse'||(a.type==='shape'&&!isArrowShp(a))))shpText(ctx,a);
  else if(a.type==='table'){if(a.pts){const[[x1,y1],[x2,y2]]=P;ctx.setLineDash([5,4]);ctx.lineWidth=1;ctx.strokeRect(Math.min(x1,x2),Math.min(y1,y2),Math.abs(x2-x1),Math.abs(y2-y1))}else drawTable(ctx,a)}
@@ -1813,7 +1858,7 @@ function bind(p){
   else if(d.mode==='resize'){if(!d.snapped){snap();d.snapped=true}const a=d.a;
    if(a.type==='table'){a.w=Math.max(40,x-a.x);a.h=Math.max(16,y-a.y)}
    else if(a.pts){const P=a.pts,ix=P[0][0]>P[1][0]?0:1,iy=P[0][1]>P[1][1]?0:1,ox=P[1-ix][0],oy=P[1-iy][1];P[ix][0]=Math.max(ox+8,x-3);P[iy][1]=Math.max(oy+8,y-3)}
-   else if(a.type==='img'){const nw=Math.max(16,x-a.x);a.h=a.h*nw/a.w;a.w=nw;mmSync()}else{const base=(a.type==='mark'?markDims:stampDims)({...a,s:1})[0];a.s=Math.max(.4,Math.min(5,(x-a.x)/base))}frame(p)}
+   else if(a.type==='img'){if(a.rot){const[ex,ey]=imgExt(a),cx=a.x+a.w/2,cy=a.y+a.h/2,f=Math.hypot(x-3-cx,y-3-cy)/Math.hypot(ex,ey),nw=Math.max(16,a.w*f),nh=a.h*nw/a.w;a.w=nw;a.h=nh;a.x=cx-nw/2;a.y=cy-nh/2}else{const nw=Math.max(16,x-a.x);a.h=a.h*nw/a.w;a.w=nw}mmSync()}else{const base=(a.type==='mark'?markDims:stampDims)({...a,s:1})[0];a.s=Math.max(.4,Math.min(5,(x-a.x)/base))}frame(p)}
  });
  const up=()=>{const d=p.drag;p.drag=null;S.drawing=false;if(!d)return;clearTimeout(d.ht);if(p.raf){cancelAnimationFrame(p.raf);p.raf=0}
   if(d.mode==='live'&&S.live){const L=S.live;S.live=null;if(L.type==='table'){redraw(p.i);tblMake(L,p);return}shpTap(L);const[x1,y1,x2,y2]=bbox(L);if(L.type==='pen'||L.type==='hl'||(x2-x1)+(y2-y1)>6+L.w){snap();S.anns.push(L)}redraw(p.i)}else if(d.mode==='move'||d.mode==='resize'||d.mode==='gmove'||d.mode==='erase')redraw(p.i);else if(d.mode==='lasso')finishLasso(p)};
