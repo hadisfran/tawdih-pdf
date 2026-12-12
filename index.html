@@ -1614,6 +1614,20 @@ function shpScale(a,f){const[[x1,y1],[x2,y2]]=a.pts,cx=(x1+x2)/2,cy=(y1+y2)/2,d=
  if(f<1&&(nw<14||nh<14))return;if(d&&f>1&&(nw>d[0]*1.2||nh>d[1]*1.2))return;snap();a.pts=[[cx+(x1-cx)*f,cy+(y1-cy)*f],[cx+(x2-cx)*f,cy+(y2-cy)*f]];redraw(a.page);changed()}
 /* image size: % of page width; f=0 fits the page width (margins kept) */
 /* ---------- handwriting → typed text ---------- */
+const GV={tok:'',exp:0};try{const v=JSON.parse(localStorage.getItem('gv-tok')||'null');if(v&&v.e>Date.now()){GV.tok=v.t;GV.exp=v.e}}catch(e){}
+const gvOk=()=>!!GV.tok&&Date.now()<GV.exp-60e3;
+/* must be called straight from a tap: Google opens its sign-in window */
+function gvToken(){if(gvOk())return Promise.resolve(GV.tok);return gdGis().then(()=>new Promise((res,rej)=>{
+ const tc=google.accounts.oauth2.initTokenClient({client_id:gdCid(),scope:'https://www.googleapis.com/auth/cloud-vision',
+  callback:r=>{if(!r||r.error||!r.access_token)return rej({code:'denied'});GV.tok=r.access_token;GV.exp=Date.now()+(+r.expires_in||3600)*1000;ls.set('gv-tok',JSON.stringify({t:GV.tok,e:GV.exp}));ls.set('gv-on','1');res(GV.tok)},
+  error_callback:()=>rej({code:'popup'})});tc.requestAccessToken(GD.cfg.email?{prompt:'',login_hint:GD.cfg.email}:{})}),()=>{throw{code:'gis'}})}
+async function gvRead(cv,lang){const b64=cv.toDataURL('image/png').split(',')[1];let r;
+ try{r=await fetch('https://vision.googleapis.com/v1/images:annotate',{method:'POST',headers:{Authorization:'Bearer '+GV.tok,'Content-Type':'application/json'},
+  body:JSON.stringify({requests:[{image:{content:b64},features:[{type:'DOCUMENT_TEXT_DETECTION'}],imageContext:{languageHints:[lang]}}]})})}catch(e){throw{code:'net'}}
+ const j=await r.json().catch(()=>({}));if(r.status===401){GV.tok='';GV.exp=0;ls.set('gv-tok','');throw{code:'need'}}
+ const er=(j.error)||(j.responses&&j.responses[0]&&j.responses[0].error);
+ if(!r.ok||er){const m=(er&&er.message)||'';throw{code:/billing/i.test(m)?'billing':/has not been used|is disabled|SERVICE_DISABLED/i.test(m+JSON.stringify(er||{}))?'api':'http',msg:m}}
+ const t=((j.responses[0].fullTextAnnotation||{}).text||'').trim();return t}
 function hwStrokes(){return S.anns.filter(a=>a.type==='pen'&&S.multi.has(a.id))}
 function hwRender(L){let u=null;L.forEach(a=>{const b=bbox(a);u=u?[Math.min(u[0],b[0]),Math.min(u[1],b[1]),Math.max(u[2],b[2]),Math.max(u[3],b[3])]:b});
  const pad=14,w=u[2]-u[0],h=u[3]-u[1],k=Math.max(1,Math.min(5,1000/Math.max(w,h,1))),cv=document.createElement('canvas');cv.width=Math.round((w+pad*2)*k);cv.height=Math.round((h+pad*2)*k);
@@ -1622,35 +1636,39 @@ function hwRender(L){let u=null;L.forEach(a=>{const b=bbox(a);u=u?[Math.min(u[0]
  return{cv,u}}
 async function hwRecognize(L,lang,cv,eng){
  /* 1) the device's own handwriting recogniser (Chrome on ChromeOS / Android) works offline from the strokes */
- if(eng!=='ocr'&&navigator.createHandwritingRecognizer&&window.HandwritingStroke){try{const q=navigator.queryHandwritingRecognizer?await navigator.queryHandwritingRecognizer({languages:[lang]}):{};
+ if(!eng&&navigator.createHandwritingRecognizer&&window.HandwritingStroke){try{const q=navigator.queryHandwritingRecognizer?await navigator.queryHandwritingRecognizer({languages:[lang]}):{};
   if(q){const r=await navigator.createHandwritingRecognizer({languages:[lang]}),d=r.startDrawing({recognitionType:'text',inputType:'touch'});let t=0;
    L.forEach(a=>{const st=new HandwritingStroke();a.pts.forEach(p=>st.addPoint({x:p[0],y:p[1],t:t+=8}));t+=300;d.addStroke(st)});
    const res=await d.getPrediction();d.clear&&d.clear();r.finish&&r.finish();if(res&&res[0]&&res[0].text&&res[0].text.trim())return{t:res[0].text.trim(),eng:'device'}}}catch(e){}}
  /* 2) Claude reads the handwriting image (inside claude.ai) */
- if(eng!=='ocr'){const sm=await trSample();if(sm){try{const lim=sm.limits?await sm.limits():{};if(lim&&lim.images){const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+ if(!eng){const sm=await trSample();if(sm){try{const lim=sm.limits?await sm.limits():{};if(lim&&lim.images){const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
   const r=await sm('The image shows handwriting written with a pen or finger on a PDF page. Transcribe it exactly as written ('+(lang==='ar'?'it is most likely Arabic':'it is most likely English')+'; keep the original language, spelling and line breaks, fix nothing). Reply with the transcribed text only, no quotes or comments. If nothing is legible reply with an empty message.',{images:[blob],modelTier:'default',cache:false});
   const t=(r&&r.text||'').trim();if(t)return{t,eng:'claude'}}}catch(e){}}}
- /* 3) offline OCR fallback (weaker on handwriting) */
+ /* 3) Google Cloud Vision when the person enabled it and is signed in */
+ if(eng==='gv'||(!eng&&ls.get('gv-on')==='1'&&gvOk())){const t=await gvRead(cv,lang);return{t,eng:'gv'}}
+ /* 4) offline OCR fallback (weaker on handwriting) */
  const w=await ocrWorker(),{data}=await w.recognize(cv);return{t:(data.text||'').replace(/[‎‏‪-‮⁦-⁩]/g,'').replace(/\n{2,}/g,'\n').trim(),eng:'ocr'}}
 function hwOpen(){const L=hwStrokes();if(!L.length){toast('حدّد كتابة القلم أولاً بأداة التحديد الحر (اللاسو)');return}
  const page=L[0].page,{cv,u}=hwRender(L);if($('mmbar'))$('mmbar').hidden=true;let lang=ls.get('hw-lang')||'ar',run=0;
  const m=modal(`<h3>✍️ تحويل خط اليد إلى نص مطبوع</h3><div style="background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center"><img alt="خط اليد المحدد" style="max-width:100%;max-height:150px"></div>
   <div class="row" style="gap:6px"><span>لغة الكتابة</span><button class="btn" data-l="ar">عربي</button><button class="btn" data-l="en">English</button><span class="sp"></span><button class="btn" data-a="again" title="أعد المحاولة">↻ أعد القراءة</button></div>
+  <div class="row" data-i="gvrow" style="gap:8px;flex-wrap:wrap"><button class="btn" data-a="gv">🔍 اقرأ بدقة عبر Google</button><span class="rmsg" style="flex:1;min-width:160px">أدق في خط اليد العربي · يحتاج اتصالاً وحساب Google</span></div>
   <p class="rmsg" data-i="st">جارٍ قراءة خط اليد…</p>
   <textarea dir="auto" rows="3" style="width:100%;min-height:80px;resize:vertical;font-size:17px;padding:8px" placeholder="سيظهر النص هنا، ويمكنك تصحيحه قبل الإدراج"></textarea>
   <label class="row" style="gap:8px;justify-content:flex-start"><input type="checkbox" data-i="del" checked> احذف خط اليد بعد التحويل</label>
   <div class="row"><span class="sp"></span><button class="btn" data-a="cancel">إلغاء</button><button class="btn primary" data-a="ok" disabled>إدراج النص</button></div>`);
- m.querySelector('img').src=cv.toDataURL();const ta=m.querySelector('textarea'),st=m.querySelector('[data-i=st]'),ok=m.querySelector('[data-a=ok]');
- const LBL={device:'قرأه التعرف على خط اليد في جهازك',claude:'قرأه Claude',ocr:'قرأه التعرف الضوئي دون اتصال، وقد يخطئ في خط اليد فراجعه'};
+ m.querySelector('img').src=cv.toDataURL();if(!(APP.on||/github\.io$/.test(location.hostname)))m.querySelector('[data-i=gvrow]').hidden=true;const ta=m.querySelector('textarea'),st=m.querySelector('[data-i=st]'),ok=m.querySelector('[data-a=ok]');
+ const LBL={gv:'قرأه Google',device:'قرأه التعرف على خط اليد في جهازك',claude:'قرأه Claude',ocr:'قرأه التعرف الضوئي دون اتصال، وقد يخطئ في خط اليد فراجعه'};
  const go=async eng=>{const g=++run;m.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));st.textContent='جارٍ قراءة خط اليد…';ok.disabled=true;
   try{const r=await hwRecognize(L,lang,cv,eng);if(g!==run||!m.isConnected)return;if(r.t){ta.value=r.t;st.textContent='✓ '+LBL[r.eng]+'. صحّح النص إن لزم ثم اضغط «إدراج النص».'}else st.textContent='لم أتمكن من قراءة الكتابة. اكتب النص بنفسك أو أعد المحاولة بخط أوضح.'}
-  catch(e){if(g===run)st.textContent='تعذّرت القراءة (تحتاج المرة الأولى اتصالاً بالإنترنت لتنزيل أداة التعرف). يمكنك كتابة النص يدوياً.'}
+  catch(e){if(g===run)st.textContent=e&&e.code==='need'?'انتهت جلسة Google · اضغط «اقرأ بدقة عبر Google» مرة أخرى.':e&&e.code==='api'?'خدمة Cloud Vision غير مفعّلة في مشروعك على Google Cloud بعد.':e&&e.code==='billing'?'يحتاج مشروعك على Google Cloud إلى تفعيل الفوترة لاستخدام Cloud Vision.':e&&e.code==='http'?'رفضت Google الطلب: '+(e.msg||'خطأ غير معروف'):'تعذّرت القراءة (تحتاج المرة الأولى اتصالاً بالإنترنت لتنزيل أداة التعرف). يمكنك كتابة النص يدوياً.'}
   if(g===run)ok.disabled=false};
  ta.oninput=()=>{ok.disabled=!ta.value.trim()};
  m.onclick=e=>{const l=e.target.closest('[data-l]');if(l){lang=l.dataset.l;ls.set('hw-lang',lang);go();return}const b=e.target.closest('[data-a]');if(!b)return;const k=b.dataset.a;
-  if(k==='cancel'){run++;m.remove();return}if(k==='again'){go();return}
+  if(k==='cancel'){run++;m.remove();return}if(k==='again'){go(gvOk()&&ls.get('gv-on')==='1'?'gv':undefined);return}
+  if(k==='gv'){b.disabled=true;st.textContent='جارٍ تسجيل الدخول إلى Google…';gvToken().then(()=>go('gv'),e=>{st.textContent=e&&e.code==='popup'?'لم تُفتح نافذة Google · اسمح بالنوافذ المنبثقة ثم حاول مجدداً':e&&e.code==='gis'?'تعذّر الاتصال بـ Google · تحقق من الإنترنت':'لم يكتمل تسجيل الدخول إلى Google'}).finally(()=>{b.disabled=false});return}
   if(k==='ok'){const t=ta.value.trim();if(!t)return;snap();const n=t.split('\n').length,fs=Math.round(Math.max(10,Math.min(48,(u[3]-u[1])/n/1.45)));
-   const a={id:uid(),type:'text',page,x:u[0],y:u[1],color:L[0].color,fs,text:t};measure(a);if(AR.test(t))a.x=Math.max(0,u[2]-a.tw);
+   const a={id:uid(),type:'text',page,x:u[0],y:u[1],color:L[0].color,fs,text:t};measure(a);const bw=Math.max(60,(u[2]-u[0])*1.1);if(a.tw>bw){a.fs=Math.max(10,Math.round(a.fs*bw/a.tw));measure(a)}a.y=u[1]+Math.max(0,((u[3]-u[1])-a.th)/2);if(AR.test(t))a.x=Math.max(0,u[2]-a.tw);
    if(m.querySelector('[data-i=del]').checked){const ids=new Set(L.map(x=>x.id));S.anns=S.anns.filter(x=>!ids.has(x.id))}
    S.anns.push(a);S.multi.clear();S.sel=a.id;run++;m.remove();redraw(page);renderList();changed();toast('أُدرج النص المطبوع · اسحبه لنقله أو المسه مرتين لتعديله')}};
  go()}
