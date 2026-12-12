@@ -3047,7 +3047,7 @@ async function installApp(){
   <div class="row"><button class="btn" data-a="bk">🛟 حفظ نسخة احتياطية الآن</button><span class="sp"></span><button class="btn" data-a="cancel">إغلاق</button><a class="btn primary" style="text-decoration:none" href="${APP_URL}" target="_blank" rel="noopener" data-a="go">فتح التطبيق</a></div>`);
  m.onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;if(a.dataset.a==='bk')bkExport();if(a.dataset.a==='cancel'||a.dataset.a==='go')setTimeout(()=>m.remove(),50)}}
 /* ---------- sync with Google Drive (hidden app folder) ---------- */
-const GD_CID='',GD_SCOPE='https://www.googleapis.com/auth/drive.appdata',GDA='https://www.googleapis.com/drive/v3',GDU='https://www.googleapis.com/upload/drive/v3';
+const GD_CID='1090708944804-93ur0jmb74nja4er89gf069u2phs8uvd.apps.googleusercontent.com',GD_SCOPE='https://www.googleapis.com/auth/drive.appdata',GDA='https://www.googleapis.com/drive/v3',GDU='https://www.googleapis.com/upload/drive/v3';
 const GD={mute:0,muteAt:0,cfg:{on:false,cid:'',email:'',last:0},M:{docs:{},seen:{},pos:{},pseen:{},del:{},last:null},tok:'',exp:0,st:'off',busy:false,again:false,t:0,boot:Date.now(),ui:0,gis:null,err:''};
 const GDKEY=/^(ann|pos|study|ask|ocr|docs|wmorig|lib):([\s\S]+)$/,GDPRE=['ann:','pos:','study:','ask:','ocr:','docs:','wmorig:'];
 ['pointerdown','keydown','wheel','touchstart'].forEach(t=>addEventListener(t,()=>{GD.ui=Date.now()},{capture:true,passive:true}));
