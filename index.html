@@ -879,7 +879,7 @@ function tfSync(){const a=tfTarget();let b=$('tfbar');
 function tfFocus(){if(S.edEl)setTimeout(()=>S.edEl&&S.edEl.focus(),0)}
 function tfApply(k,v){const a=tfTarget();if(!a)return;
  if(k!=='color'){if(k==='fs'){if(a.blk)S.ffs=v;else S.tf.fs=v}else S.tf[k]=v;ls.set('pdfann-tf',JSON.stringify(S.tf))}
- if(S.editing===a){if(!a.isNew&&!a._st){snap();a._st=1}a[k]=v;if(k==='color')S.color=v;edStyle(S.edEl,a);if(S.edEl.oninput)S.edEl.oninput();fontReady(a);tfSync();syncBar();return}
+ if(S.editing===a){if(!a.isNew&&!a._st){snap();a._st=1}a[k]=v;if(k==='color')S.color=v;edStyle(S.edEl,a);if(S.edEl.oninput)S.edEl.oninput();edFit(a,S.edEl);fontReady(a);tfSync();syncBar();return}
  snap();a[k]=v;measure(a);if(a.rx!=null)a.x=a.rx-a.tw;fontReady(a);redraw(a.page);renderList();tfSync()}
 addEventListener('keydown',e=>{if(!S.editing||!(e.ctrlKey||e.metaKey)||e.altKey)return;const k=e.key.toLowerCase();
  if(k==='b'||k==='u'){e.preventDefault();e.stopPropagation();tfApply(k==='b'?'fw':'ul',!S.editing[k==='b'?'fw':'ul'])}},true);
@@ -2055,13 +2055,18 @@ function pinDown(e,a,p,drag){
 }
 
 /* ---------- text editor ---------- */
+function edWrap(a,mw){MC.font=fontOf(a);const out=[];for(const ln of textLines(a)){if(MC.measureText(ln).width<=mw){out.push(ln);continue}let cur='';for(const w of ln.split(' ')){const t=cur?cur+' '+w:w;if(cur&&MC.measureText(t).width>mw){out.push(cur);cur=w}else cur=t}out.push(cur)}a.text=out.join('\n')}
+function edFit(a,ta){if(!ta||!ta.isConnected)return;const z=S.zoom,W=(S.dims[a.page]||[595])[0],pad=30/z,t=Object.assign({},a,{text:ta.value||' '});measure(t);
+ const w=Math.min(t.tw,W-4-pad);let x=a.rx!=null?a.rx-w:a.x;if(x+w+pad>W-2)x=W-2-w-pad;if(x<2)x=2;
+ ta.style.left=x*z+'px';ta.style.width=Math.min(w*z+30,(W-x)*z)+'px';ta.style.maxWidth=(W-x)*z+'px';ta.style.height='auto';ta.style.height=(ta.scrollHeight+4)+'px';
+ try{ta.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}}
 function openEditor(p,a){
  commitEditor();const z=S.zoom;const ta=document.createElement('textarea');ta.className='editor';ta.dir='auto';
  if(a.isNew)['ff','fw','ul','al'].forEach(k=>{if(a[k]===undefined&&S.tf[k]!==undefined)a[k]=S.tf[k]});
  ta.value=a.text;ta.style.left=a.x*z+'px';ta.style.top=a.y*z+'px';edStyle(ta,a);
  if(a.tw){ta.style.width=(a.tw*z+30)+'px';ta.style.height=(a.th*z+12)+'px'}
- p.el.appendChild(ta);S.editing=a;S.edEl=ta;redraw(p.i);setTimeout(()=>ta.focus(),0);tfSync();
- ta.addEventListener('input',()=>{if(!a.al)tfSync()});
+ p.el.appendChild(ta);S.editing=a;S.edEl=ta;redraw(p.i);setTimeout(()=>{ta.focus();edFit(a,ta)},0);tfSync();
+ ta.addEventListener('input',()=>{if(!a.al)tfSync();edFit(a,ta)});
  ta.onkeydown=e=>{if(e.key==='Escape'){ta.value=a.text;commitEditor()}if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))commitEditor();e.stopPropagation()};
  ta.onblur=()=>setTimeout(()=>{const f=document.activeElement;if(S.edEl===ta&&!(f&&f.closest&&f.closest('#tfbar')))commitEditor()},0);
 }
@@ -2070,7 +2075,7 @@ function commitEditor(){
  const v=ta.value.replace(/\s+$/,'');ta.remove();
  if(v!==a.text||a.isNew||a._st){
   if(!v){if(!a.isNew){if(!a._st)snap();S.anns=S.anns.filter(b=>b!==a)}}
-  else{if(!a._st)snap();a.text=v;measure(a);if(a.rx!=null)a.x=a.rx-a.tw;if(a.isNew){delete a.isNew;S.anns.push(a)}}
+  else{if(!a._st)snap();a.text=v;measure(a);const W=(S.dims[a.page]||[595])[0];if(a.tw>W-8){edWrap(a,W-8);measure(a)}if(a.rx!=null)a.x=a.rx-a.tw;if(a.x+a.tw>W-2)a.x=W-2-a.tw;if(a.x<2)a.x=2;if(a.rx!=null)a.rx=a.x+a.tw;if(a.isNew){delete a.isNew;S.anns.push(a)}}
  }
  delete a._st;redraw(a.page);tfSync();
 }
