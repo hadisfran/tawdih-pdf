@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 </head>
 <body>
 <title>توضيح PDF</title>
@@ -85,8 +85,8 @@ main.noside aside{display:none}
 .page{position:relative;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.18),0 6px 18px rgba(0,0,0,.08);flex:none}
 .page canvas{position:absolute;inset:0;width:100%;height:100%}
 .page .ann{touch-action:none}
-.page.hand .ann{touch-action:auto;cursor:grab}
-.page.penonly .ann{touch-action:pan-x pan-y pinch-zoom}
+.page.hand .ann{touch-action:pan-x pan-y;cursor:grab}
+.page.penonly .ann{touch-action:pan-x pan-y}#viewer{touch-action:pan-x pan-y}
 .tip{position:absolute;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);z-index:4;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
 #gdc{position:relative;color:var(--mute)}#gdc .ok,#gdc .ar{display:none}#gdc[data-s=ok]{color:var(--ok)}#gdc[data-s=ok] .ok{display:inline}
 #gdc[data-s=busy] .ar{display:inline}#gdc[data-s=busy] svg{animation:gdp 1s ease-in-out infinite alternate}@keyframes gdp{from{opacity:.35}to{opacity:1}}
@@ -597,6 +597,20 @@ const gEnd=e=>{if(!G.pts.has(e.pointerId))return;G.pts.delete(e.pointerId);if(G.
  if(!G.pts.size)G.active=false}}};
 document.addEventListener('pointerup',gEnd,true);document.addEventListener('pointercancel',gEnd,true);
 function vw0(){return document.getElementById('viewer')}
+/* pinch in Browse or pencil-only mode: zoom the pages, not the screen (touch events so the browser's own zoom never starts) */
+const TP={on:false};
+function tpPts(t){const a=t[0],b=t[1];return{c:{x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2},d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1}}
+function tpEnd(){if(!TP.on)return;TP.on=false;$('pages').style.transform='';if(Math.abs(TP.sc-1)>.04){const v=vw0(),vr=v.getBoundingClientRect(),cx=TP.c0.x-vr.left,cy=TP.c0.y-vr.top,px=(v.scrollLeft+cx)/S.zoom,py=(v.scrollTop+cy)/S.zoom;setZoom(TP.z0*TP.sc);v.scrollLeft=px*S.zoom-cx;v.scrollTop=py*S.zoom-cy}}
+vw0().addEventListener('touchstart',e=>{if(e.touches.length!==2||G.active||TP.on||!S.pages.length)return;const v=vw0(),{c,d}=tpPts(e.touches),r=$('pages').getBoundingClientRect();
+ TP.on=true;TP.c0=c;TP.d0=d;TP.z0=S.zoom;TP.sl=v.scrollLeft;TP.st=v.scrollTop;TP.sc=1;$('pages').style.transformOrigin=`${c.x-r.left}px ${c.y-r.top}px`},{passive:true});
+vw0().addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault();if(!TP.on||G.active||e.touches.length<2)return;const v=vw0(),{c,d}=tpPts(e.touches);
+ v.scrollLeft=TP.sl-(c.x-TP.c0.x);v.scrollTop=TP.st-(c.y-TP.c0.y);TP.sc=Math.max(.3/TP.z0,Math.min(4/TP.z0,d/TP.d0));$('pages').style.transform=Math.abs(TP.sc-1)>.04?`scale(${TP.sc})`:''},{passive:false});
+vw0().addEventListener('touchend',e=>{if(e.touches.length<2)tpEnd()});vw0().addEventListener('touchcancel',()=>tpEnd());
+/* Safari's own pinch gesture, and trackpad pinch / Ctrl+wheel on computers */
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+let wzT=0,wzZ=0;vw0().addEventListener('wheel',e=>{if(!e.ctrlKey||!S.pages.length)return;e.preventDefault();const v=vw0(),vr=v.getBoundingClientRect(),cx=e.clientX-vr.left,cy=e.clientY-vr.top;
+ if(!wzZ)wzZ=S.zoom;wzZ=Math.max(.3,Math.min(4,wzZ*Math.exp(-e.deltaY*.01)));clearTimeout(wzT);const px=(v.scrollLeft+cx)/S.zoom,py=(v.scrollTop+cy)/S.zoom,z=wzZ;
+ wzT=setTimeout(()=>{wzZ=0;setZoom(z);v.scrollLeft=px*S.zoom-cx;v.scrollTop=py*S.zoom-cy},90);$('pages').style.transformOrigin=`${cx+v.scrollLeft}px ${cy+v.scrollTop}px`},{passive:false});
 const palmy=e=>e.pointerType==='touch'&&(PEN.on||PEN.down||Date.now()-PEN.upAt<500||(e.width>40&&e.height>40)||G.active);
 addEventListener('pointerdown',e=>{if(e.pointerType==='pen'){PEN.down=true;PEN.downAt=Date.now();if(!PEN.seen){PEN.seen=true;ls.set('pdfann-pendetected','1')}
  if(PEN.mode==='auto'&&!PEN.on){PEN.on=true;if(S.tool==='hand')S.tool='pen';syncBar();toast('اكتُشف قلم نشط: الضغط مفعّل، والإصبع والكف للتمرير والتكبير')}}},true);
