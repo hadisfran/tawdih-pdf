@@ -156,6 +156,7 @@ aside{background:var(--bar);border-inline-start:1px solid var(--line);display:fl
 .empty{color:var(--mute);font-size:14px;padding:18px 6px;line-height:1.7}
 .note{font-size:13px;color:var(--mute);text-align:center;margin:0 0 14px;direction:rtl}
 .drop{position:fixed;inset:0;background:color-mix(in srgb,var(--red) 18%,transparent);border:3px dashed var(--red);display:grid;place-items:center;font-size:24px;font-weight:700;z-index:9;pointer-events:none}
+#aochip{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:39;background:var(--bar);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px 6px 10px;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.14);display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none;max-width:calc(100vw - 28px)}#aochip[hidden]{display:none}#aochip .sp{width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--red);border-radius:50%;animation:aosp .8s linear infinite;flex:none}#aochip.ok .sp{animation:none;border-color:var(--ok)}@keyframes aosp{to{transform:rotate(360deg)}}body.tsdock #aochip{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bar);padding:10px 18px;border-radius:10px;z-index:40;font-size:14px;max-width:calc(100vw - 32px)}
 .busy{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}
 .pop{position:fixed;z-index:20;background:var(--bar);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px;display:grid;gap:2px;min-width:220px}
@@ -1066,7 +1067,7 @@ async function load(bytes,name,o={}){
  S.anns=S.anns.filter(a=>a.page<S.dims.length);stOnLoad(!!o.quiet);
  S.strip=false;
  S.cur=0;POS.on=false;const ps=S.sample?null:await posGet(S.key);if(ps&&ps.z){S.zoom=ps.z;S.cur=0;build()}else fit();buildThumbs();renderList();posRestore(ps);
- if(!S.sample){const k=S.key;setTimeout(()=>ensureText(0).then(t=>{if(S.key===k&&!t.length&&S.pm.length&&!S.pm[0].blank)toast('يبدو أن هذا الملف ممسوح ضوئياً · لتحويله إلى نص قابل للبحث والتظليل والقراءة: ⋯ ← التعرف على النص')}).catch(()=>{}),1800)}
+ if(!S.sample){const k=S.key;setTimeout(()=>aoStart(k),300)}
  if(!S.sample){const k=S.key;readNative().then(nat=>{if(S.key!==k)return;S.strip=nat.found;if(anns===undefined&&nat.notes.length&&!S.anns.length){S.anns=nat.notes;redrawAll();renderList();toast(`استُوردت ${nat.notes.length} تعليقات موجودة في الملف مع ردودها`)}}).catch(()=>{})}
 }
 async function readNative(){
@@ -1695,11 +1696,11 @@ function tsWord(M,k){let a=k,b=k;const ok=(j,d)=>{const c=M.ch[j],o=M.ch[j+d];re
 function tsPara(M,k){const L=M.lines;let a=M.ch[k].ln,b=a;const h=l=>l.y1-l.y0;
  while(a>0&&L[a].y0-L[a-1].y1<Math.min(h(L[a]),h(L[a-1]))*.9)a--;while(b<L.length-1&&L[b+1].y0-L[b].y1<Math.min(h(L[b]),h(L[b+1]))*.9)b++;return[L[a].s,L[b].e]}
 async function tsDown(p,x,y){const now=Date.now(),T=S.tsTap||{};const n=(now-T.t<400&&T.page===p.i&&Math.hypot(x-T.x,y-T.y)<14/S.zoom)?T.n+1:1;S.tsTap={t:now,x,y,page:p.i,n};
- await ensureText(p.i);const M=tsModel(p.i);if(!M||!M.ch.length){S.ts=null;redraw(p.i);toast('لا يوجد نص قابل للتحديد في هذه الصفحة · للملفات الممسوحة استخدم «التعرف على النص» من قائمة «ملف» أولاً');return}
+ await ensureText(p.i);const M=tsModel(p.i);if(!M||!M.ch.length){S.ts=null;redraw(p.i);toast(aoMsg(p.i));return}
  const k=tsAt(M,x,y);if(k<0){S.ts=null;redraw(p.i);return}
  if(n>1){const r=n===2?tsWord(M,k):n===3?[M.lines[M.ch[k].ln].s,M.lines[M.ch[k].ln].e]:tsPara(M,k);S.ts={page:p.i,a:r[0],b:r[1],up:false,fix:true}}
  else S.ts={page:p.i,a:k,b:k,up:false,x,y,moved:false};redraw(p.i)}
-async function tsLong(p,x,y){await ensureText(p.i);const M=tsModel(p.i);if(!M||!M.ch.length){toast('لا يوجد نص قابل للتحديد في هذه الصفحة · للملفات الممسوحة استخدم «التعرف على النص» من قائمة «ملف» أولاً');return}const k=tsAt(M,x,y);if(k<0)return;const[w0,w1]=tsWord(M,k);S.ts={page:p.i,a:w0,b:w1,up:false,lp:[w0,w1]};redraw(p.i)}
+async function tsLong(p,x,y){await ensureText(p.i);const M=tsModel(p.i);if(!M||!M.ch.length){toast(aoMsg(p.i));return}const k=tsAt(M,x,y);if(k<0)return;const[w0,w1]=tsWord(M,k);S.ts={page:p.i,a:w0,b:w1,up:false,lp:[w0,w1]};redraw(p.i)}
 function tsMove(p,x,y){const t=S.ts;if(t&&t.lp&&t.page===p.i){const M=tsModel(p.i),k=M?tsAt(M,x,y):-1;if(k>=0){t.a=Math.min(t.lp[0],k);t.b=Math.max(t.lp[1],k);frame(p)}return}if(!t||t.page!==p.i||t.fix)return;const M=tsModel(p.i);if(!M)return;if(!t.moved&&Math.hypot(x-t.x,y-t.y)<5/S.zoom)return;t.moved=true;const k=tsAt(M,x,y);if(k>=0){t.b=k;frame(p)}}
 function tsUp(p){const t=S.ts;if(!t||t.page!==p.i)return;if(t.lp){t.up=true;redraw(p.i);return}if(!t.fix&&!t.moved){setTimeout(()=>{if(S.ts===t&&!t.moved&&!t.fix&&(!S.tsTap||S.tsTap.n===1)){S.ts=null;redraw(p.i)}},420);return}t.up=true;redraw(p.i)}
 function tsRange(){const t=S.ts;if(!t)return null;const M=tsModel(t.page);let a=Math.min(t.a,t.b),b=Math.max(t.a,t.b);if(M)while(b+1<M.ch.length&&M.ch[b+1].mk&&M.ch[b+1].ln===M.ch[b].ln)b++;return[a,b]}
@@ -2892,14 +2893,33 @@ async function ocrPage(i){const pg=await getPg(i);if(!pg)return[];const[W,H]=S.d
  await pg.render({canvasContext:x,viewport:vpOf(pg,i,k)}).promise;const w=await ocrWorker(),{data}=await w.recognize(cv,{},{text:true,blocks:true,hocr:false,tsv:false});freeCanvas(cv);const out=[];
  (data.blocks||[]).forEach(b=>(b.paragraphs||[]).forEach(p=>(p.lines||[]).forEach(l=>{const ly=l.bbox.y0/k,lh=(l.bbox.y1-l.bbox.y0)/k;(l.words||[]).forEach(wd=>{const t=(wd.text||'').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'').trim();if(!t||wd.confidence<40||!/[\p{L}\p{N}]/u.test(t))return;out.push({str:t,x:wd.bbox.x0/k,y:ly,w:(wd.bbox.x1-wd.bbox.x0)/k,h:lh})})})));
  return out}
+const AO={key:null,q:[],busy:false,total:0,n:0,prio:null,err:false,t:null};
+const aoOn=()=>ls.get('ao-off')!=='1';
+function aoChip(){let c=$('aochip');if(!c){c=document.createElement('div');c.id='aochip';c.innerHTML='<i class="sp"></i><span></span>';c.onclick=()=>toast(AO.q.length?'يُجهَّز نص الصفحات الممسوحة تلقائياً على جهازك ليصبح قابلاً للتحديد والنسخ والبحث، وتُبدأ بالصفحة التي تقرؤها. يُحفظ الناتج فلا يتكرر عند فتح الملف مرة أخرى.':'النص جاهز');document.body.appendChild(c)}
+ clearTimeout(AO.t);const on=AO.key===S.key&&AO.total>0;if(!on){c.hidden=true;return}c.hidden=false;
+ if(AO.q.length||AO.busy){c.classList.remove('ok');c.lastChild.textContent=AO.n||AO.busy!==false?`تجهيز النص للنسخ · ${Math.min(AO.n+1,AO.total)} من ${AO.total}`:'تجهيز النص للنسخ…'}
+ else{c.classList.add('ok');c.lastChild.textContent=AO.err?'تعذّر تجهيز النص · تحقق من الاتصال':`✓ النص جاهز للنسخ (${AO.n} ${AO.n===1?'صفحة':AO.n===2?'صفحتان':'صفحات'})`;AO.t=setTimeout(()=>{c.hidden=true},AO.err?6000:3500)}}
+function aoMsg(i){if(AO.key===S.key&&(AO.q.includes(i)||AO.busy===i)){AO.prio=i;return'جارٍ قراءة نص هذه الصفحة الآن… لحظات ويصبح جاهزاً للتحديد'}return'لا يوجد نص قابل للتحديد في هذه الصفحة · للملفات الممسوحة استخدم «التعرف على النص» من قائمة «ملف»'}
+async function aoStart(k){if(S.sample||!aoOn()||S.key!==k)return;AO.key=k;AO.q=[];AO.total=0;AO.n=0;AO.prio=null;AO.err=false;aoChip();
+ const order=[...Array(S.pm.length).keys()].sort((a,b)=>(a<S.cur)-(b<S.cur)||a-b);
+ for(const i of order){if(S.key!==k)return;if(S.pm[i].blank)continue;let t;try{t=await ensureText(i)}catch(e){continue}if(!t.length){AO.q.push(i);AO.total++;if(AO.total===1)aoChip();if(AO.busy===false)aoRun(k)}}
+ aoChip()}
+function aoNext(){const q=AO.q;let i=q.indexOf(AO.prio);AO.prio=null;if(i<0)i=q.indexOf(S.cur);if(i<0){let b=-1;q.forEach((p,k)=>{if(p>S.cur&&(b<0||p<q[b]))b=k});i=b<0?0:b}return q.splice(i,1)[0]}
+async function aoRun(k){if(AO.busy!==false)return;AO.busy=-1;let D;
+ try{D=await ocrStore();while(S.key===k&&AO.q.length){if(OCR.run){await new Promise(r=>setTimeout(r,600));continue}
+   const i=aoNext();if(S.text[i]&&S.text[i].length)continue;AO.busy=i;aoChip();const items=await ocrPage(i);if(S.key!==k)break;
+   D.m[blkKey(i)]=items;const v=items.slice();v.ocr=1;S.text[i]=v;OCR.v++;AO.n++;idbSet('ocr:'+S.key,D.m).catch(()=>{});
+   if(S.tool==='tsel'&&i===S.cur&&items.length)toast(`صفحة ${i+1} جاهزة للتحديد والنسخ`);if(S.hits&&$('q').value.trim())runSearch()}}
+ catch(e){AO.err=true;AO.q=[]}finally{AO.busy=false;aoChip();if(S.key!==k&&AO.key===S.key&&AO.q.length)aoRun(S.key)}}
 function pageText(i){const T=S.text[i]||[],L=[];T.forEach(t=>{const cy=t.y+t.h/2;let l=L.find(l=>Math.abs(l.cy-cy)<Math.max(l.h,t.h)*.5);if(!l)L.push(l={cy,h:t.h,y0:t.y,y1:t.y+t.h,x0:t.x,x1:t.x+t.w});l.y0=Math.min(l.y0,t.y);l.y1=Math.max(l.y1,t.y+t.h);l.x0=Math.min(l.x0,t.x);l.x1=Math.max(l.x1,t.x+t.w)});
  return L.sort((a,b)=>a.cy-b.cy).map(l=>({...l,t:joinLine(lineOf(T,l.cy,l.h))})).filter(l=>l.t)}
 async function ocrModal(){if(!S.pdf&&!S.pm.length){toast('افتح ملف PDF أولاً');return}if(OCR.run){toast('التعرف على النص يعمل الآن');return}closePop();
  const m=modal(`<h3>التعرف على النص (OCR)</h3><p>يقرأ النص العربي والإنجليزي من الصفحات الممسوحة ضوئياً، فيصبح قابلاً للبحث والتظليل وبطاقات المراجعة والقراءة بالصوت. يجري على جهازك، ويُنزَّل نموذج اللغة (نحو 5 م.ب) في أول مرة فقط.</p>
   <div class="opts"><label><input type="radio" name="ocrw" value="cur" checked> هذه الصفحة (${S.cur+1})</label><label><input type="radio" name="ocrw" value="all"> <span data-v="all">كل الصفحات التي لا تحوي نصاً</span></label></div>
-  <div class="ocrb" hidden><i></i></div><p data-v="st"></p>
+  <label style="display:flex;gap:6px;align-items:center;font-size:13px;margin:8px 0"><input type="checkbox" data-v="ao"${aoOn()?' checked':''}> التعرف تلقائياً عند فتح أي ملف ممسوح ضوئياً</label><div class="ocrb" hidden><i></i></div><p data-v="st"></p>
   <div class="row"><button class="btn" data-x="copy" hidden>نسخ النص</button><span class="sp"></span><button class="btn" data-x="close">إغلاق</button><button class="btn primary" data-x="go">ابدأ</button></div>`);
  const q=sel=>m.querySelector(sel),st=q('[data-v=st]'),bar=q('.ocrb'),bi=q('.ocrb i');let need=null,done=[];
+ q('[data-v=ao]').onchange=e=>{ls.set('ao-off',e.target.checked?'0':'1');if(e.target.checked){if(AO.busy===false)aoStart(S.key)}else{AO.q=[];aoChip()}};
  (async()=>{const n=[];for(let i=0;i<S.pm.length;i++){if(S.pm[i].blank)continue;const t=await ensureText(i);if(!t.length)n.push(i)}need=n;if(m.isConnected)q('[data-v=all]').textContent=`كل الصفحات التي لا تحوي نصاً (${n.length})`})();
  m.addEventListener('click',async e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;
   if(x==='close'){if(OCR.run)OCR.run.cancel=true;m.remove();return}
