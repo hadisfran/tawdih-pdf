@@ -86,7 +86,7 @@ main.noside aside{display:none}
 .page canvas{position:absolute;inset:0;width:100%;height:100%}
 .page .ann{touch-action:none}
 .page.hand .ann{touch-action:pan-x pan-y;cursor:grab}
-.page.penonly .ann{touch-action:pan-x pan-y}#viewer{touch-action:pan-x pan-y}
+.page.penonly .ann{touch-action:pan-x pan-y}.page.tsel .ann{touch-action:pan-x pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#viewer{touch-action:pan-x pan-y}
 .tip{position:absolute;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);z-index:4;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
 #gdc{position:relative;color:var(--mute)}#gdc .ok,#gdc .ar{display:none}#gdc[data-s=ok]{color:var(--ok)}#gdc[data-s=ok] .ok{display:inline}
 #gdc[data-s=busy] .ar{display:inline}#gdc[data-s=busy] svg{animation:gdp 1s ease-in-out infinite alternate}@keyframes gdp{from{opacity:.35}to{opacity:1}}
@@ -543,7 +543,7 @@ const TOOLS=[
  ['hand','تصفّح','',0,ic('<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-6.5a1.5 1.5 0 0 1 3 0V12m0-5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-.5a6 6 0 0 1-5-2.7L3 15.5a1.5 1.5 0 0 1 2.4-1.8L8 16"/>')],
  ['select','تحديد ونقل وتحجيم','V',0,ic('<path d="m5 3 14 8-6 2-2 6z"/>')],
  ['lasso','تحديد حرّ: أحِط بعدة علامات لنقلها أو حذفها معاً','Q',0,ic('<path d="M7 17c-2.5-1-4-3-4-5.5C3 7.4 7 4 12 4s9 3.4 9 7.5S17 19 12 19c-1.4 0-2.7-.2-3.9-.6" stroke-dasharray="3 2.5"/><path d="M8 18.5c0 1.5-1 2.5-2.5 2.5"/>')],
- ['tsel','تحديد النص ونسخه: اسحب على النص لتحديده · انقر مرتين لكلمة وثلاثاً لسطر وأربعاً لفقرة','X',0,ic('<path d="M9 4h6M9 20h6M12 4v16"/><path d="M4 8v8M20 8v8" stroke-dasharray="2 2.5"/>')],
+ ['tsel','تحديد النص ونسخه: اسحب على النص لتحديده (باللمس: اضغط مطولاً ثم اسحب) · انقر مرتين لكلمة وثلاثاً لسطر وأربعاً لفقرة','X',0,ic('<path d="M9 4h6M9 20h6M12 4v16"/><path d="M4 8v8M20 8v8" stroke-dasharray="2 2.5"/>')],
  ['pen','قلم · توقّف لحظة قبل رفع القلم ليتحول الخط أو الدائرة أو المستطيل إلى شكل مضبوط','P',1,ic('<path d="m4 20 1-4L16 5l3 3L8 19z"/><path d="m14 7 3 3"/>')],
  ['hl','قلم تظليل','H',1,ic('<path d="m9 15-3 3H3v-3l3-3"/><path d="m6 12 8-8 6 6-8 8z"/><path d="M14 21h7"/>')],
  ['text','نص','T',1,ic('<path d="M5 6V4h14v2M12 4v16M9 20h6"/>')],
@@ -586,7 +586,7 @@ function penMenu(btn){pop(btn,Object.entries(PMODES).map(([k,[l,d]])=>({html:`<s
 /* two fingers scroll and pinch-zoom while one finger (or a rubber-tip pen) draws */
 const G={active:false,pts:new Map()};
 function gpts(){const a=[...G.pts.values()];return{c:{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2},d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1}}
-document.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||PEN.on||S.tool==='hand'||!e.target.classList||!e.target.classList.contains('ann'))return;
+document.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||PEN.on||S.tool==='hand'||S.tool==='tsel'||!e.target.classList||!e.target.classList.contains('ann'))return;
  G.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(G.pts.size===2&&!G.active){S.pages.forEach(p=>{if(p.drag&&p.drag.mode==='live'){S.live=null;redraw(p.i)}p.drag=null});S.drawing=false;const v=vw0(),{c,d}=gpts(),r=$('pages').getBoundingClientRect();
   G.active=true;G.c0=c;G.d0=d;G.z0=S.zoom;G.sl=v.scrollLeft;G.st=v.scrollTop;G.sc=1;$('pages').style.transformOrigin=`${c.x-r.left}px ${c.y-r.top}px`;e.stopPropagation()}},true);
@@ -598,14 +598,14 @@ const gEnd=e=>{if(!G.pts.has(e.pointerId))return;G.pts.delete(e.pointerId);if(G.
 document.addEventListener('pointerup',gEnd,true);document.addEventListener('pointercancel',gEnd,true);
 function vw0(){return document.getElementById('viewer')}
 /* pinch in Browse or pencil-only mode: zoom the pages, not the screen (touch events so the browser's own zoom never starts) */
-const TP={on:false};
+const TP={on:false},TSLP={on:false};
 function tpPts(t){const a=t[0],b=t[1];return{c:{x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2},d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1}}
 function tpEnd(){if(!TP.on)return;TP.on=false;$('pages').style.transform='';if(Math.abs(TP.sc-1)>.04){const v=vw0(),vr=v.getBoundingClientRect(),cx=TP.c0.x-vr.left,cy=TP.c0.y-vr.top,px=(v.scrollLeft+cx)/S.zoom,py=(v.scrollTop+cy)/S.zoom;setZoom(TP.z0*TP.sc);v.scrollLeft=px*S.zoom-cx;v.scrollTop=py*S.zoom-cy}}
 vw0().addEventListener('touchstart',e=>{if(e.touches.length!==2||G.active||TP.on||!S.pages.length)return;const v=vw0(),{c,d}=tpPts(e.touches),r=$('pages').getBoundingClientRect();
  TP.on=true;TP.c0=c;TP.d0=d;TP.z0=S.zoom;TP.sl=v.scrollLeft;TP.st=v.scrollTop;TP.sc=1;$('pages').style.transformOrigin=`${c.x-r.left}px ${c.y-r.top}px`},{passive:true});
-vw0().addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault();if(!TP.on||G.active||e.touches.length<2)return;const v=vw0(),{c,d}=tpPts(e.touches);
+vw0().addEventListener('touchmove',e=>{if(TSLP.on&&e.touches.length===1){e.preventDefault();return}if(e.touches.length>1)e.preventDefault();if(!TP.on||G.active||e.touches.length<2)return;const v=vw0(),{c,d}=tpPts(e.touches);
  v.scrollLeft=TP.sl-(c.x-TP.c0.x);v.scrollTop=TP.st-(c.y-TP.c0.y);TP.sc=Math.max(.3/TP.z0,Math.min(4/TP.z0,d/TP.d0));$('pages').style.transform=Math.abs(TP.sc-1)>.04?`scale(${TP.sc})`:''},{passive:false});
-vw0().addEventListener('touchend',e=>{if(e.touches.length<2)tpEnd()});vw0().addEventListener('touchcancel',()=>tpEnd());
+vw0().addEventListener('touchend',e=>{if(e.touches.length<2)tpEnd();if(!e.touches.length)TSLP.on=false});vw0().addEventListener('touchcancel',()=>{tpEnd();TSLP.on=false});
 /* Safari's own pinch gesture, and trackpad pinch / Ctrl+wheel on computers */
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 let wzT=0,wzZ=0;vw0().addEventListener('wheel',e=>{if(!e.ctrlKey||!S.pages.length)return;e.preventDefault();const v=vw0(),vr=v.getBoundingClientRect(),cx=e.clientX-vr.left,cy=e.clientY-vr.top;
@@ -671,7 +671,7 @@ function syncBar(){
  $('undo').disabled=!S.undo.length;$('redo').disabled=!S.redo.length;
  $('zv').textContent=Math.round(S.zoom*100)+'%';
  $('tgl').setAttribute('aria-pressed',S.thumbs);$('thumbs').hidden=!S.thumbs;$('main').classList.toggle('nothumbs',!S.thumbs);
- const cls={hand:'hand',select:'sel',eraser:'erase',tsel:'txt',text:'txt',note:'txt',fill:'txt'}[S.tool]||'draw';
+ const cls={hand:'hand',select:'sel',eraser:'erase',tsel:'txt tsel',text:'txt',note:'txt',fill:'txt'}[S.tool]||'draw';
  S.pages.forEach(p=>p.el.className='page '+cls+(PEN.on?' penonly':''));
  $('pages').classList.toggle('clean',!!S.clean);$('main').classList.toggle('noside',!S.side);$('side').setAttribute('aria-pressed',S.side);
  {const n=S.anns.filter(a=>a.type==='note'&&a.status!=='resolved').length;$('sidec').hidden=S.side||!n;$('sidec').textContent=n}$('clean').setAttribute('aria-pressed',!!S.clean);
@@ -700,7 +700,7 @@ function setTool(t,btn){
  if(t==='table'&&S.tool!=='table')setTimeout(()=>toast('اسحب لتحديد مكان الجدول وحجمه، أو انقر مرة لجدول بحجم افتراضي'),30);
  if(t==='mark'&&S.tool==='mark'){markMenu(btn||document.querySelector('[data-t=mark]'));return}
  if(t==='mark'&&S.tool!=='mark'){S.phrase=null;if(!ls.get('pdfann-markhint')){ls.set('pdfann-markhint','1');setTimeout(()=>toast('انقر بجانب كل إجابة لوضع ✓ · انقر على العلامة لتصبح ✗ ثم ½ · انقر على الأداة مرة أخرى للدرجة النهائية والعبارات الجاهزة'),30)}}
- const was=S.tool;S.tool=t;if(t!=='select'){S.sel=null;S.multi.clear()}if(t!=='tsel')S.ts=null;else if(was!=='tsel')setTimeout(()=>toast('اسحب على النص لتحديده · انقر مرتين على كلمة، أو ثلاثاً لسطر، أو أربعاً لفقرة'),30);redrawAll();syncBar();
+ const was=S.tool;S.tool=t;if(t!=='select'){S.sel=null;S.multi.clear()}if(t!=='tsel'&&t!=='hand')S.ts=null;else if(t==='tsel'&&was!=='tsel')setTimeout(()=>toast(matchMedia('(pointer:coarse)').matches?'اضغط مطولاً على النص ثم اسحب لتحديده · مرّر بإصبع لتصفح المستند · انقر مرتين لكلمة وثلاثاً لسطر':'اسحب على النص لتحديده · انقر مرتين على كلمة، أو ثلاثاً لسطر، أو أربعاً لفقرة'),30);redrawAll();syncBar();
  if(t==='eraser'&&was!=='eraser')toast(EMODES[S.emode][0]+' · انقر على الممحاة مرة أخرى لتغيير النوع');
  if(t==='lasso')toast('أحِط بإصبعك أو بالقلم حول العلامات التي تريد تحديدها');
  if(t==='pen'&&!ls.get('pdfann-shapehint')){ls.set('pdfann-shapehint','1');toast('تلميح: توقّف لحظة قبل رفع القلم ليتحول رسمك إلى خط أو دائرة أو مستطيل مضبوط')}
@@ -1699,8 +1699,9 @@ async function tsDown(p,x,y){const now=Date.now(),T=S.tsTap||{};const n=(now-T.t
  const k=tsAt(M,x,y);if(k<0){S.ts=null;redraw(p.i);return}
  if(n>1){const r=n===2?tsWord(M,k):n===3?[M.lines[M.ch[k].ln].s,M.lines[M.ch[k].ln].e]:tsPara(M,k);S.ts={page:p.i,a:r[0],b:r[1],up:false,fix:true}}
  else S.ts={page:p.i,a:k,b:k,up:false,x,y,moved:false};redraw(p.i)}
-function tsMove(p,x,y){const t=S.ts;if(!t||t.page!==p.i||t.fix)return;const M=tsModel(p.i);if(!M)return;if(!t.moved&&Math.hypot(x-t.x,y-t.y)<5/S.zoom)return;t.moved=true;const k=tsAt(M,x,y);if(k>=0){t.b=k;frame(p)}}
-function tsUp(p){const t=S.ts;if(!t||t.page!==p.i)return;if(!t.fix&&!t.moved){setTimeout(()=>{if(S.ts===t&&!t.moved&&!t.fix&&(!S.tsTap||S.tsTap.n===1)){S.ts=null;redraw(p.i)}},420);return}t.up=true;redraw(p.i)}
+async function tsLong(p,x,y){await ensureText(p.i);const M=tsModel(p.i);if(!M||!M.ch.length){toast('لا يوجد نص قابل للتحديد في هذه الصفحة · للملفات الممسوحة استخدم «التعرف على النص» من قائمة «ملف» أولاً');return}const k=tsAt(M,x,y);if(k<0)return;const[w0,w1]=tsWord(M,k);S.ts={page:p.i,a:w0,b:w1,up:false,lp:[w0,w1]};redraw(p.i)}
+function tsMove(p,x,y){const t=S.ts;if(t&&t.lp&&t.page===p.i){const M=tsModel(p.i),k=M?tsAt(M,x,y):-1;if(k>=0){t.a=Math.min(t.lp[0],k);t.b=Math.max(t.lp[1],k);frame(p)}return}if(!t||t.page!==p.i||t.fix)return;const M=tsModel(p.i);if(!M)return;if(!t.moved&&Math.hypot(x-t.x,y-t.y)<5/S.zoom)return;t.moved=true;const k=tsAt(M,x,y);if(k>=0){t.b=k;frame(p)}}
+function tsUp(p){const t=S.ts;if(!t||t.page!==p.i)return;if(t.lp){t.up=true;redraw(p.i);return}if(!t.fix&&!t.moved){setTimeout(()=>{if(S.ts===t&&!t.moved&&!t.fix&&(!S.tsTap||S.tsTap.n===1)){S.ts=null;redraw(p.i)}},420);return}t.up=true;redraw(p.i)}
 function tsRange(){const t=S.ts;if(!t)return null;const M=tsModel(t.page);let a=Math.min(t.a,t.b),b=Math.max(t.a,t.b);if(M)while(b+1<M.ch.length&&M.ch[b+1].mk&&M.ch[b+1].ln===M.ch[b].ln)b++;return[a,b]}
 function tsText(){const t=S.ts,M=t&&tsModel(t.page);if(!M)return'';const[a,b]=tsRange(),out=[];
  for(let li=M.ch[a].ln;li<=M.ch[b].ln;li++){const l=M.lines[li],s0=Math.max(a,l.s),e0=Math.min(b,l.e),parts=[];let cur=null;
@@ -1942,7 +1943,7 @@ function bind(p){
   if(t==='pen'||t==='hl'){S.live={id:uid(),type:t,page:p.i,color:t==='hl'&&S.color==='#c8102e'?'#f5c400':S.color,w:S.size,pts:[pt(e,x,y,t)]};drag={mode:'live',hx:x,hy:y};armHold(p,drag)}
   else if(t==='rect'||t==='arrow'||t==='ellipse'||t==='line'||t==='shape'){S.live={id:uid(),type:t,page:p.i,color:S.color,w:S.size,pts:[[x,y],[x,y]]};if(t==='shape')S.live.k=S.shp;if((t==='shape'||t==='rect'||t==='ellipse')&&S.fl!=='none')S.live.fl=S.fl;drag={mode:'live',shift:e.shiftKey}}
   else if(t==='table'){const h=hit(p.i,x,y);if(h&&h.type==='table'){S.sel=h.id;redraw(p.i);tblOpen(h);return}S.live={id:uid(),type:'table',page:p.i,color:S.color,w:1,pts:[[x,y],[x,y]]};drag={mode:'live'}}
-  else if(t==='tsel'){tsDown(p,x,y);drag={mode:'tsel'}}
+  else if(t==='tsel'){if(e.pointerType==='touch'){const d={mode:'tsel',touch:1,x,y,t0:Date.now()};d.lp=setTimeout(()=>{d.on=1;TSLP.on=true;try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}tsLong(p,x,y)},430);drag=d}else{tsDown(p,x,y);drag={mode:'tsel'}}}
   else if(t==='lasso'){if(S.multi.size){S.multi.clear();redrawAll()}S.sel=null;S.lasso={page:p.i,pts:[[x,y]]};drag={mode:'lasso'}}
   else if(t==='eraser'){drag={mode:'erase',snapped:false};eraseAt(p.i,x,y,drag)}
   else if(t==='select'){
@@ -1966,7 +1967,7 @@ function bind(p){
   if(d.mode==='live'){if(d.shaped)return;const L=S.live;if(L.type==='pen'||L.type==='hl'){if(Math.hypot(x-d.hx,y-d.hy)>4/S.zoom){d.hx=x;d.hy=y;armHold(p,d)}const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];(evs.length?evs:[e]).forEach(ce=>{const[cx,cy]=pos(ce),q=L.pts[L.pts.length-1];if(Math.hypot(q[0]-cx,q[1]-cy)>.8/S.zoom)L.pts.push(pt(ce,cx,cy,L.type))})}
    else{if(L.type==='line'){const[x0,y0]=L.pts[0];const an=Math.abs(Math.atan2(y-y0,x-x0)*180/Math.PI);if(e.shiftKey||an<7||an>173)y=y0;else if(Math.abs(an-90)<7)x=x0}L.pts[1]=[x,y]}frame(p)}
   else if(d.mode==='erase')eraseAt(p.i,x,y,d);
-  else if(d.mode==='tsel'){tsMove(p,x,y)}
+  else if(d.mode==='tsel'){if(d.touch&&!d.on){if(Math.hypot(x-d.x,y-d.y)>8/S.zoom){clearTimeout(d.lp);d.moved=1}return}tsMove(p,x,y)}
   else if(d.mode==='lasso'){const q=S.lasso.pts[S.lasso.pts.length-1];if(Math.hypot(q[0]-x,q[1]-y)>2/S.zoom)S.lasso.pts.push([x,y]);frame(p)}
   else if(d.mode==='gmove'){if(!d.snapped){snap();d.snapped=true}S.anns.forEach(a=>{if(S.multi.has(a.id))move(a,x-d.x,y-d.y)});d.x=x;d.y=y;frame(p)}
   else if(d.mode==='move'){if(!d.snapped){snap();d.snapped=true}move(d.a,x-d.x,y-d.y);d.x=x;d.y=y;frame(p)}
@@ -1976,7 +1977,7 @@ function bind(p){
    else if(a.type==='img'){if(a.rot){const[ex,ey]=imgExt(a),cx=a.x+a.w/2,cy=a.y+a.h/2,f=Math.hypot(x-3-cx,y-3-cy)/Math.hypot(ex,ey),nw=Math.max(16,a.w*f),nh=a.h*nw/a.w;a.w=nw;a.h=nh;a.x=cx-nw/2;a.y=cy-nh/2}else{const nw=Math.max(16,x-a.x);a.h=a.h*nw/a.w;a.w=nw}mmSync()}else{const base=(a.type==='mark'?markDims:stampDims)({...a,s:1})[0];a.s=Math.max(.4,Math.min(5,(x-a.x)/base))}frame(p)}
  });
  const up=()=>{const d=p.drag;p.drag=null;S.drawing=false;if(!d)return;clearTimeout(d.ht);if(p.raf){cancelAnimationFrame(p.raf);p.raf=0}
-  if(d.mode==='tsel'){tsUp(p);return}
+  if(d.mode==='tsel'){if(d.touch){clearTimeout(d.lp);TSLP.on=false;if(d.on){tsUp(p);return}if(!d.moved&&Date.now()-d.t0<400)tsDown(p,d.x,d.y).then(()=>tsUp(p));return}tsUp(p);return}
   if(d.mode==='live'&&S.live){const L=S.live;S.live=null;if(L.type==='table'){redraw(p.i);tblMake(L,p);return}shpTap(L);const[x1,y1,x2,y2]=bbox(L);if(L.type==='pen'||L.type==='hl'||(x2-x1)+(y2-y1)>6+L.w){snap();S.anns.push(L)}redraw(p.i)}else if(d.mode==='move'||d.mode==='resize'||d.mode==='gmove'||d.mode==='erase')redraw(p.i);else if(d.mode==='lasso')finishLasso(p)};
  p.ac.addEventListener('pointerleave',hideTip);
  p.ac.addEventListener('pointerup',up);p.ac.addEventListener('pointercancel',up);
