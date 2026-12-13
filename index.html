@@ -1670,13 +1670,24 @@ async function gvRead(cv,lang){const b64=cv.toDataURL('image/png').split(',')[1]
  const t=((j.responses[0].fullTextAnnotation||{}).text||'').trim();return t}
 /* ---------- text selection: characters in reading order, lines top to bottom ---------- */
 const TSM=new WeakMap();
-function tsModel(i){const T=S.text[i];if(!T)return null;let M=TSM.get(T);if(M)return M;const ch=[],lines=[];
- pageText(i).forEach(l=>{const{L,ar}=lineOf(T,l.cy,l.h),ln={y0:l.y0,y1:l.y1,ar,s:ch.length};
-  L.forEach(it=>{const c=[...it.str],n=c.length||1,cw=it.w/n,rtl=ARX.test(it.str);c.forEach((g,k)=>{const x0=rtl?it.x+it.w-(k+1)*cw:it.x+k*cw;ch.push({g,x0,x1:x0+cw,it,k,n,ln:lines.length})})});
-  ln.e=ch.length-1;if(ln.e>=ln.s)lines.push(ln)});
+/* duplicates (text drawn twice for a bold look) are dropped; diacritics carry no width and stay with their letter */
+const TSMK=/^\p{M}$/u,TSMKS=/^\p{M}+$/u;
+function tsModel(i){const T=S.text[i];if(!T)return null;let M=TSM.get(T);if(M)return M;
+ const by=new Map(),U=[];T.map(it=>/[\u0000-\u001f]/.test(it.str)?{...it,str:it.str.replace(/[\u0000-\u001f]/g,'')}:it).forEach(it=>{const k=it.str.trim();if(!k)return;const L=by.get(k)||[];if(L.some(u=>Math.abs(u.x-it.x)<it.h*.25&&Math.abs(u.y-it.y)<it.h*.25&&Math.abs(u.w-it.w)<it.h*.35))return;L.push(it);by.set(k,L);U.push(it)});
+ const base=U.filter(it=>!TSMKS.test(it.str.trim())),marks=U.filter(it=>TSMKS.test(it.str.trim()));
+ const G=[];base.slice().sort((a,b)=>(a.y+a.h/2)-(b.y+b.h/2)).forEach(it=>{const cy=it.y+it.h/2;let l=G.find(l=>Math.abs(l.cy-cy)<Math.max(l.h,it.h)*.5);if(!l)G.push(l={cy,h:it.h,y0:it.y,y1:it.y+it.h,its:[]});l.its.push(it);l.y0=Math.min(l.y0,it.y);l.y1=Math.max(l.y1,it.y+it.h)});
+ G.sort((a,b)=>a.cy-b.cy);
+ const rows=G.map(l=>{const ar=l.its.filter(it=>ARX.test(it.str)).length>=l.its.filter(it=>/\S/.test(it.str)).length/2;l.its.sort((p,q)=>ar?(q.x+q.w)-(p.x+p.w):p.x-q.x);const row=[];
+  l.its.forEach(it=>{const c=[...it.str],nb=c.filter(g=>!TSMK.test(g)).length||1,cw=it.w/nb,rtl=ARX.test(it.str);let b=0,last=null;
+   c.forEach(g=>{if(TSMK.test(g)&&last){row.push({g,x0:last.x1-.01,x1:last.x1-.01,it,mk:1});return}const x0=rtl?it.x+it.w-(b+1)*cw:it.x+b*cw;b++;last={g,x0,x1:x0+cw,it};row.push(last)})});
+  return{l,ar,row}});
+ marks.forEach(m=>{const mx=m.x+m.w/2,my=m.y+m.h/2;let R=null,bd=1e9;rows.forEach(r=>{const d=my<r.l.y0?r.l.y0-my:my>r.l.y1?my-r.l.y1:0;if(d<bd){bd=d;R=r}});if(!R||bd>m.h)return;
+  let bi=-1,bx=1e9;R.row.forEach((c,k)=>{if(c.mk||!/\p{L}/u.test(c.g))return;const cw=c.x1-c.x0,d=R.ar?(mx>=c.x0-Math.max(2,.4*cw)&&mx<=c.x1+1?Math.abs(c.x0-mx):1e6+Math.abs(c.x0-mx)):(mx<c.x0?c.x0-mx:mx>c.x1?mx-c.x1:0);if(d<bx){bx=d;bi=k}});if(bi<0)return;
+  let k=bi+1;while(k<R.row.length&&R.row[k].mk)k++;const b0=R.row[bi];R.row.splice(k,0,...[...m.str.trim()].map(g=>({g,x0:(b0.x0+b0.x1)/2,x1:(b0.x0+b0.x1)/2,it:b0.it,mk:1})))});
+ const ch=[],lines=[];rows.forEach(r=>{if(!r.row.length)return;const ln={y0:r.l.y0,y1:r.l.y1,ar:r.ar,s:ch.length};r.row.forEach(c=>{c.ln=lines.length;ch.push(c)});ln.e=ch.length-1;lines.push(ln)});
  M={ch,lines};TSM.set(T,M);return M}
 function tsAt(M,x,y){if(!M.lines.length)return -1;let best=null,bd=1e9;M.lines.forEach(l=>{const d=y<l.y0?l.y0-y:y>l.y1?y-l.y1:0;if(d<bd){bd=d;best=l}});
- if(bd>40)return -1;let bi=best.s,bx=1e9;for(let k=best.s;k<=best.e;k++){const c=M.ch[k],d=x<c.x0?c.x0-x:x>c.x1?x-c.x1:0;if(d<bx){bx=d;bi=k}}return bi}
+ if(bd>40)return -1;let bi=best.s,bx=1e9;for(let k=best.s;k<=best.e;k++){const c=M.ch[k];if(c.mk)continue;const d=x<c.x0?c.x0-x:x>c.x1?x-c.x1:0;if(d<bx){bx=d;bi=k}}return bi}
 const tsSp=c=>/\s/.test(c.g);
 function tsWord(M,k){let a=k,b=k;const ok=(j,d)=>{const c=M.ch[j],o=M.ch[j+d];return o&&o.ln===c.ln&&!tsSp(o)&&(o.it===c.it||Math.abs((d>0?(M.lines[c.ln].ar?c.x0-o.x1:o.x0-c.x1):(M.lines[c.ln].ar?o.x0-c.x1:c.x0-o.x1)))<c.it.h*.12)};
  if(tsSp(M.ch[k]))return[k,k];while(ok(a,-1))a--;while(ok(b,1))b++;
@@ -1690,11 +1701,11 @@ async function tsDown(p,x,y){const now=Date.now(),T=S.tsTap||{};const n=(now-T.t
  else S.ts={page:p.i,a:k,b:k,up:false,x,y,moved:false};redraw(p.i)}
 function tsMove(p,x,y){const t=S.ts;if(!t||t.page!==p.i||t.fix)return;const M=tsModel(p.i);if(!M)return;if(!t.moved&&Math.hypot(x-t.x,y-t.y)<5/S.zoom)return;t.moved=true;const k=tsAt(M,x,y);if(k>=0){t.b=k;frame(p)}}
 function tsUp(p){const t=S.ts;if(!t||t.page!==p.i)return;if(!t.fix&&!t.moved){setTimeout(()=>{if(S.ts===t&&!t.moved&&!t.fix&&(!S.tsTap||S.tsTap.n===1)){S.ts=null;redraw(p.i)}},420);return}t.up=true;redraw(p.i)}
-function tsRange(){const t=S.ts;return t?[Math.min(t.a,t.b),Math.max(t.a,t.b)]:null}
+function tsRange(){const t=S.ts;if(!t)return null;const M=tsModel(t.page);let a=Math.min(t.a,t.b),b=Math.max(t.a,t.b);if(M)while(b+1<M.ch.length&&M.ch[b+1].mk&&M.ch[b+1].ln===M.ch[b].ln)b++;return[a,b]}
 function tsText(){const t=S.ts,M=t&&tsModel(t.page);if(!M)return'';const[a,b]=tsRange(),out=[];
  for(let li=M.ch[a].ln;li<=M.ch[b].ln;li++){const l=M.lines[li],s0=Math.max(a,l.s),e0=Math.min(b,l.e),parts=[];let cur=null;
   for(let k=s0;k<=e0;k++){const c=M.ch[k];if(!cur||cur.it!==c.it){cur={it:c.it,cs:[]};parts.push(cur)}cur.cs.push(c)}
-  out.push(joinLine({ar:l.ar,L:parts.map(q=>{const x0=Math.min(...q.cs.map(c=>c.x0)),x1=Math.max(...q.cs.map(c=>c.x1));return{str:q.cs.map(c=>c.g).join(''),x:x0,w:x1-x0,y:q.it.y,h:q.it.h}})}))}
+  out.push(joinLine({ar:l.ar,L:parts.map(q=>{const bc=q.cs.filter(c=>!c.mk),cs=bc.length?bc:q.cs,x0=Math.min(...cs.map(c=>c.x0)),x1=Math.max(...cs.map(c=>c.x1));return{str:q.cs.map(c=>c.g).join(''),x:x0,w:x1-x0,y:q.it.y,h:q.it.h}})}))}
  return out.filter(Boolean).join('\n')}
 function tsLines(){const t=S.ts,M=t&&tsModel(t.page);if(!M)return[];const[a,b]=tsRange(),r=[];
  for(let li=M.ch[a].ln;li<=M.ch[b].ln;li++){const l=M.lines[li],s0=Math.max(a,l.s),e0=Math.min(b,l.e);let x0=1e9,x1=-1e9;for(let k=s0;k<=e0;k++){x0=Math.min(x0,M.ch[k].x0);x1=Math.max(x1,M.ch[k].x1)}if(x1>x0)r.push([x0,l.y0,x1,l.y1])}return r}
@@ -2085,8 +2096,10 @@ function pickImage(f){
 
 /* ---------- search ---------- */
 function norm(s){let o='',map=[];for(let i=0;i<s.length;i++){let c=s[i].toLowerCase();if(/[ً-ْـ]/.test(c))continue;c=c.replace(/[أإآ]/,'ا').replace('ى','ي').replace('ة','ه');o+=c;map.push(i)}return{s:o,map}}
+/* some books draw every word twice to look bold: keep one copy */
+function txDedupe(T){const by=new Map();return T.filter(it=>{const k=it.str.trim(),L=by.get(k)||[];if(L.some(u=>Math.abs(u.x-it.x)<it.h*.25&&Math.abs(u.y-it.y)<it.h*.25&&Math.abs(u.w-it.w)<it.h*.35))return false;L.push(it);by.set(k,L);return true})}
 async function ensureText(i){if(S.text[i])return S.text[i];const page=await getPg(i);if(!page)return S.text[i]=[];const vp=vpOf(page,i,1),tc=await page.getTextContent();
- S.text[i]=tc.items.filter(it=>it.str&&it.str.trim()).map(it=>{const tx=pdfjsLib.Util.transform(vp.transform,it.transform),fh=Math.hypot(tx[2],tx[3]);return{str:it.str,x:tx[4],y:tx[5]-fh*.85,w:it.width,h:fh*1.08}});if(S.text[i].length<3){const o=await ocrGet(i);if(o&&o.length){const v=o.slice();v.ocr=1;S.text[i]=v}}return S.text[i]}
+ S.text[i]=tc.items.filter(it=>it.str&&it.str.trim()).map(it=>{const tx=pdfjsLib.Util.transform(vp.transform,it.transform),fh=Math.hypot(tx[2],tx[3]);return{str:it.str,x:tx[4],y:tx[5]-fh*.85,w:it.width,h:fh*1.08}});S.text[i]=txDedupe(S.text[i].map(it=>/[\u0000-\u001f]/.test(it.str)?{...it,str:it.str.replace(/[\u0000-\u001f]/g,'')}:it).filter(it=>it.str.trim()));if(S.text[i].length<3){const o=await ocrGet(i);if(o&&o.length){const v=o.slice();v.ocr=1;S.text[i]=v}}return S.text[i]}
 let qt;$('q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(runSearch,250)});
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const P=pgParse($('q').value);if(P.jump>=0&&!e.shiftKey){pgJump(P.jump);return}if(!S.hits.length&&P.num&&P.jump<0&&S.dims.length){toast(`لا توجد صفحة ${P.num} · الملف فيه ${S.dims.length} صفحة`);return}goHit(S.hit+(e.shiftKey?-1:1))}if(e.key==='Escape'){$('q').value='';runSearch();$('q').blur()}e.stopPropagation()});
 $('qnext').onclick=()=>goHit(S.hit+1);$('qprev').onclick=()=>goHit(S.hit-1);
