@@ -157,6 +157,7 @@ aside{background:var(--bar);border-inline-start:1px solid var(--line);display:fl
 .note{font-size:13px;color:var(--mute);text-align:center;margin:0 0 14px;direction:rtl}
 .drop{position:fixed;inset:0;background:color-mix(in srgb,var(--red) 18%,transparent);border:3px dashed var(--red);display:grid;place-items:center;font-size:24px;font-weight:700;z-index:9;pointer-events:none}
 #aochip{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:39;background:var(--bar);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px 6px 10px;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.14);display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none;max-width:calc(100vw - 28px)}#aochip[hidden]{display:none}#aochip .sp{width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--red);border-radius:50%;animation:aosp .8s linear infinite;flex:none}#aochip.ok .sp{animation:none;border-color:var(--ok)}@keyframes aosp{to{transform:rotate(360deg)}}body.tsdock #aochip{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+#tip{position:fixed;z-index:70;max-width:min(300px,calc(100vw - 24px));background:var(--ink);color:var(--bar);padding:9px 13px;border-radius:10px;font-size:14px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:none;text-align:start}button,[role=button],.tool{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bar);padding:10px 18px;border-radius:10px;z-index:40;font-size:14px;max-width:calc(100vw - 32px)}
 .busy{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}
 .pop{position:fixed;z-index:20;background:var(--bar);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px;display:grid;gap:2px;min-width:220px}
@@ -680,6 +681,26 @@ function syncBar(){
  $('pgrp').hidden=!touchDev&&!PEN.seen&&PEN.mode==='auto';$('penonly').setAttribute('aria-pressed',PEN.on);$('pmode').textContent=PMODES[PEN.mode][0];
 }
 $('tools').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;if(b.dataset.t==='paste'){pasteOpen();return}setTool(b.dataset.t,b)};
+/* long press on a button (touch or pen) explains what it does */
+const TIP={t:null,el:null,x:0,y:0,shown:false,eat:false,h:null};
+const TIPS={hand:'تصفّح: حرّك الصفحات بإصبعك دون أن ترسم عليها',select:'تحديد: المس علامة لتحديدها، ثم اسحبها لنقلها أو من زاويتها لتغيير حجمها',hl:'قلم تظليل: مرّر على النص لتظليله كقلم الفسفوري',
+ text:'نص: المس مكاناً في الصفحة ثم اكتب · المس النص مرتين لتعديله',note:'تعليق: المس مكاناً في الصفحة لإضافة ملاحظة مطوية يمكن الرد عليها',line:'خط مستقيم: اسحب لرسم خط تحت كلمة أو لشطبها',rect:'مستطيل: اسحب لرسم إطار حول جزء من الصفحة',
+ ellipse:'دائرة: اسحب لرسم دائرة حول كلمة أو جزء من الصفحة',arrow:'سهم: اسحب من البداية إلى ما تريد الإشارة إليه',stamp:'ختم: اختر ختماً جاهزاً (معتمد، مرفوض…) ثم المس الصفحة لوضعه',sign:'توقيع: ارسم توقيعك مرة واحدة ثم ضعه في أي مكان',
+ image:'إدراج صورة من جهازك على الصفحة',save:'حفظ الملف PDF مع كل ما كتبته ورسمته عليه',more:'المزيد: التعرف على النص، الاستماع، الترجمة، الضغط، المقارنة، وغيرها',undo:'تراجع عن آخر خطوة',redo:'إعادة الخطوة التي تراجعت عنها',
+ zout:'تصغير الصفحة',zin:'تكبير الصفحة',zfit:'ملاءمة الصفحة لعرض الشاشة',qprev:'نتيجة البحث السابقة',qnext:'نتيجة البحث التالية',tgl:'إظهار أو إخفاء الصور المصغرة للصفحات'};
+const CNAME={'#c8102e':'أحمر','#1d4ed8':'أزرق','#15803d':'أخضر','#111111':'أسود','#f5c400':'أصفر','#ea580c':'برتقالي'};
+function tipText(el){const k=el.dataset.t||el.id;if(TIPS[k])return TIPS[k];let t=el.dataset.tip||el.getAttribute('title')||el.getAttribute('aria-label')||'';const cm=t.match(/^(?:اللون|لون) (#[0-9a-f]{6})$/i);if(cm)return'اللون: '+(CNAME[cm[1].toLowerCase()]||cm[1])+' · يُطبَّق على ما ترسمه أو تكتبه بعده، وعلى العلامة المحددة';t=t.replace(/\s*\((?:Ctrl|⌘|Shift|Alt)?[^()]{1,14}\)\s*$/,'').trim();const vis=(el.textContent||'').trim();return t&&t!==vis?t:''}
+function tipShow(el){const t=tipText(el);if(!t)return false;let d=$('tip');if(!d){d=document.createElement('div');d.id='tip';d.setAttribute('role','tooltip');document.body.appendChild(d)}d.textContent=t;d.hidden=false;
+ const r=el.getBoundingClientRect(),w=d.offsetWidth,h=d.offsetHeight;let top=r.bottom+8;if(top+h>innerHeight-8)top=Math.max(8,r.top-h-8);d.style.top=top+'px';d.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';
+ clearTimeout(TIP.h);TIP.h=setTimeout(tipHide,4000);if(navigator.vibrate)try{navigator.vibrate(10)}catch(e){}return true}
+function tipHide(){const d=$('tip');if(d)d.hidden=true}
+document.addEventListener('pointerdown',e=>{tipHide();if(e.pointerType==='mouse')return;const el=e.target.closest&&e.target.closest('button,[role=button],a.btn,.tool,label[title]');if(!el||el.closest('#thumbs,.tsh')||!tipText(el))return;
+ clearTimeout(TIP.t);TIP.el=el;TIP.x=e.clientX;TIP.y=e.clientY;TIP.shown=false;TIP.t=setTimeout(()=>{if(TIP.el===el)TIP.shown=tipShow(el)},480)},true);
+document.addEventListener('pointermove',e=>{if(TIP.el&&!TIP.shown&&Math.hypot(e.clientX-TIP.x,e.clientY-TIP.y)>10){clearTimeout(TIP.t);TIP.el=null}},true);
+const tipEnd=()=>{clearTimeout(TIP.t);if(TIP.shown){TIP.eat=true;setTimeout(()=>{TIP.eat=false},600)}TIP.el=null;TIP.shown=false};
+document.addEventListener('pointerup',tipEnd,true);document.addEventListener('pointercancel',tipEnd,true);
+document.addEventListener('click',e=>{if(TIP.eat){TIP.eat=false;e.preventDefault();e.stopPropagation()}},true);
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('button,[role=button],.tool'))e.preventDefault()},true);
 function pasteInsert(t){t=(t||'').replace(/\r\n?/g,'\n').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'').replace(/\n{3,}/g,'\n\n').trim();if(!t){toast('لا يوجد نص للصق');return}
  if(!S.pm.length){toast('افتح ملف PDF أولاً');return}commitEditor();const i=Math.min(S.cur,S.pm.length-1),p=S.pages[i],[W,H]=S.dims[i],z=S.zoom;
  let cy=H/2;if(p){const r=p.el.getBoundingClientRect(),v=$('viewer').getBoundingClientRect();cy=Math.max(20,Math.min(H-20,((v.top+v.bottom)/2-r.top)/z))}
@@ -3317,7 +3338,7 @@ APP.ready=(async()=>{try{if(window.top!==window||!('serviceWorker' in navigator)
  add('meta',{name:'theme-color',content:'#ffffff',media:'(prefers-color-scheme: light)'});add('meta',{name:'theme-color',content:'#1c1f24',media:'(prefers-color-scheme: dark)'});
  add('meta',{name:'apple-mobile-web-app-capable',content:'yes'});add('meta',{name:'mobile-web-app-capable',content:'yes'});add('meta',{name:'apple-mobile-web-app-title',content:'توضيح'});add('meta',{name:'apple-mobile-web-app-status-bar-style',content:'default'});
  await navigator.serviceWorker.register('sw.js');setTimeout(updChk,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)updChk()})}catch(e){}})();
-const BUILD='2026-12-14c';let updT=0;
+const BUILD='2026-12-14d';let updT=0;
 async function updChk(){if(Date.now()-updT<60000||$('updbar'))return;updT=Date.now();try{const h=await(await fetch('./?u='+Date.now(),{cache:'no-store'})).text(),m=h.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
  const b=document.createElement('button');b.id='updbar';b.textContent='🔄 يتوفر تحديث جديد للتطبيق · اضغط هنا للتحديث';b.style.cssText='position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:60;background:var(--red);color:#fff;border:0;border-radius:999px;padding:10px 18px;font:inherit;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer';
  b.onclick=async()=>{b.textContent='جارٍ التحديث…';try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update();const ks=await caches.keys();await Promise.all(ks.map(k=>caches.open(k).then(c=>c.delete('./'))))}catch(e){}location.reload()};document.body.appendChild(b)}catch(e){}}
