@@ -548,6 +548,7 @@ const TOOLS=[
  ['pen','قلم · توقّف لحظة قبل رفع القلم ليتحول الخط أو الدائرة أو المستطيل إلى شكل مضبوط','P',1,ic('<path d="m4 20 1-4L16 5l3 3L8 19z"/><path d="m14 7 3 3"/>')],
  ['hl','قلم تظليل','H',1,ic('<path d="m9 15-3 3H3v-3l3-3"/><path d="m6 12 8-8 6 6-8 8z"/><path d="M14 21h7"/>')],
  ['text','نص','T',1,ic('<path d="M5 6V4h14v2M12 4v16M9 20h6"/>')],
+ ['paste','لصق النص المنسوخ على الصفحة','',1,ic('<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>')],
  ['fill','الكتابة على الفراغات: انقر على السطر المنقّط أو الخط الفارغ لتكتب فوقه · Enter للفراغ التالي · انقر على الأداة مرة أخرى لحجم الخط','F',1,ic('<path d="M3 19h18" stroke-dasharray="1.5 3"/><path d="M8 4h8M12 4v11"/>')],
  ['voice','ملاحظة صوتية: انقر على الصفحة لتسجيل صوتك في ذلك المكان · انقر على الملاحظة لتشغيلها','W',1,ic('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>')],
  ['note','تعليق','C',1,ic('<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>')],
@@ -678,7 +679,18 @@ function syncBar(){
  {const n=S.anns.filter(a=>a.type==='note'&&a.status!=='resolved').length;$('sidec').hidden=S.side||!n;$('sidec').textContent=n}$('clean').setAttribute('aria-pressed',!!S.clean);
  $('pgrp').hidden=!touchDev&&!PEN.seen&&PEN.mode==='auto';$('penonly').setAttribute('aria-pressed',PEN.on);$('pmode').textContent=PMODES[PEN.mode][0];
 }
-$('tools').onclick=e=>{const b=e.target.closest('[data-t]');if(b)setTool(b.dataset.t,b)};
+$('tools').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;if(b.dataset.t==='paste'){pasteOpen();return}setTool(b.dataset.t,b)};
+function pasteInsert(t){t=(t||'').replace(/\r\n?/g,'\n').replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'').replace(/\n{3,}/g,'\n\n').trim();if(!t){toast('لا يوجد نص للصق');return}
+ if(!S.pm.length){toast('افتح ملف PDF أولاً');return}commitEditor();const i=Math.min(S.cur,S.pm.length-1),p=S.pages[i],[W,H]=S.dims[i],z=S.zoom;
+ let cy=H/2;if(p){const r=p.el.getBoundingClientRect(),v=$('viewer').getBoundingClientRect();cy=Math.max(20,Math.min(H-20,((v.top+v.bottom)/2-r.top)/z))}
+ const a={id:uid(),type:'text',page:i,x:0,y:0,color:S.color,fs:S.tf.fs||16,text:t};['ff','fw','ul','al'].forEach(k=>{if(S.tf[k]!==undefined)a[k]=S.tf[k]});
+ measure(a);if(a.tw>W*.86){edWrap(a,W*.86);measure(a)}a.x=AR.test(t)?Math.max(4,W*.07+W*.86-a.tw):W*.07;a.y=Math.max(4,Math.min(H-a.th-4,cy-a.th/2));
+ snap();S.anns.push(a);S.sel=a.id;S.multi.clear();S.ts=null;S.tool='select';syncBar();redraw(i);renderList();changed();fontReady(a);toast('📋 لُصق النص · اسحبه لنقله، أو المسه مرتين لتعديله')}
+async function pasteOpen(){let t='';try{if(navigator.clipboard&&navigator.clipboard.readText)t=await navigator.clipboard.readText()}catch(e){}
+ if(t&&t.trim()){pasteInsert(t);return}
+ const m=modal(`<h3>📋 لصق نص</h3><p style="font-size:13px;color:var(--mute)">اضغط مطولاً داخل المربع ثم اختر «لصق»، أو اكتب النص، ثم اضغط «إدراج».</p><textarea dir="auto" rows="5" style="width:100%;min-height:130px;font-size:17px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink)"></textarea><div class="row"><span class="sp"></span><button class="btn" data-x="c">إلغاء</button><button class="btn primary" data-x="ok">إدراج</button></div>`);
+ const ta=m.querySelector('textarea');setTimeout(()=>ta.focus(),50);m.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='ok'){const v=ta.value;m.remove();pasteInsert(v)}else m.remove()}}
+document.addEventListener('paste',e=>{const t=e.target;if(t&&(t.closest&&t.closest('input,textarea,[contenteditable],.modal')))return;const v=e.clipboardData&&e.clipboardData.getData('text/plain');if(v&&v.trim()&&S.pm.length){e.preventDefault();pasteInsert(v)}});
 $('colors').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;S.color=b.dataset.c;if(S.multi.size){snap();S.anns.forEach(a=>{if(S.multi.has(a.id)&&a.type!=='img')a.color=S.color});redrawAll();renderList();syncBar();return}const a=selAnn();if(a&&a.type!=='img'){snap();a.color=S.color;redrawAll();renderList()}syncBar()};
 $('sz').oninput=e=>{S.size=+e.target.value;$('szv').textContent=S.size;const a=selAnn();if(a&&a.w&&a.pts){a.w=S.size;redraw(a.page)}};
 function setSide(v){if(S.side===v)return;S.side=v;ls.set('pdfann-side',v?'1':'0');syncBar();if(S.pdf)fit()}
@@ -3304,7 +3316,7 @@ APP.ready=(async()=>{try{if(window.top!==window||!('serviceWorker' in navigator)
  add('meta',{name:'theme-color',content:'#ffffff',media:'(prefers-color-scheme: light)'});add('meta',{name:'theme-color',content:'#1c1f24',media:'(prefers-color-scheme: dark)'});
  add('meta',{name:'apple-mobile-web-app-capable',content:'yes'});add('meta',{name:'mobile-web-app-capable',content:'yes'});add('meta',{name:'apple-mobile-web-app-title',content:'توضيح'});add('meta',{name:'apple-mobile-web-app-status-bar-style',content:'default'});
  await navigator.serviceWorker.register('sw.js');setTimeout(updChk,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)updChk()})}catch(e){}})();
-const BUILD='2026-12-14a';let updT=0;
+const BUILD='2026-12-14b';let updT=0;
 async function updChk(){if(Date.now()-updT<60000||$('updbar'))return;updT=Date.now();try{const h=await(await fetch('./?u='+Date.now(),{cache:'no-store'})).text(),m=h.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
  const b=document.createElement('button');b.id='updbar';b.textContent='🔄 يتوفر تحديث جديد للتطبيق · اضغط هنا للتحديث';b.style.cssText='position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:60;background:var(--red);color:#fff;border:0;border-radius:999px;padding:10px 18px;font:inherit;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer';
  b.onclick=async()=>{b.textContent='جارٍ التحديث…';try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update();const ks=await caches.keys();await Promise.all(ks.map(k=>caches.open(k).then(c=>c.delete('./'))))}catch(e){}location.reload()};document.body.appendChild(b)}catch(e){}}
